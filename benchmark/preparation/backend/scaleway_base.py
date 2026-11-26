@@ -14,7 +14,7 @@ class ScalewayProvided(ABC):
         backend (str): the backend to pull from the provider
     """
 
-    def __init__(self, backend: str):
+    def __init__(self, name: str, backend: str):
         config = invoke_config()
         auth_config = invoke_auth_config()
 
@@ -25,7 +25,7 @@ class ScalewayProvided(ABC):
         )
         self._engine: BaseBackend = self._provider.get_backend(backend)
 
-        self.name = "scaleway_provided"
+        self.name = name
         self.num_qubits = self._engine.num_qubits
 
     def run(self, circuit: str) -> BaseJob | None:

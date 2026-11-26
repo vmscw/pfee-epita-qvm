@@ -39,7 +39,7 @@ class Config(BaseSettings):
 class AuthConfig(BaseSettings):
     """Global configuration to use when connecting to external APIs."""
 
-    model_config = SettingsConfigDict(env_file=".env", frozen=True)
+    model_config = SettingsConfigDict(env_file=".env", frozen=True, extra="ignore")
 
     IQM_SERVER_URL: str = ""
     """IQM server URL. Only accessed when using an IQM backend."""

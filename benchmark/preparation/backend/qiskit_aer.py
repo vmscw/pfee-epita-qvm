@@ -51,7 +51,7 @@ class QiskitAer:
         self._engine = AerSimulator.from_backend(self._architecture)
 
         self.name = "qiskit_aer"
-        self.num_qubits = 25
+        self.num_qubits = self._architecture.num_qubits
 
     def run(self, circuit: str) -> AerJob | None:
         qiskit_circuit = qasm2_to_qiskit(circuit)
