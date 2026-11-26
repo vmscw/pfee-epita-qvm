@@ -16,18 +16,20 @@ class IQMProvided(ABC):
         name (str): name of the computer to invoke from the IQM provider
     """
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, quantum_computer: str):
         config = invoke_config()
         auth_config = invoke_auth_config()
 
         self._num_shots = config.num_shots
         self._provider: IQMProvider | None = IQMProvider(
-            url=auth_config.IQM_SERVER_URL + name,
-            quantum_computer=name,
+            url=auth_config.IQM_SERVER_URL,
+            quantum_computer=quantum_computer,
             token=auth_config.IQM_TOKEN,
         )
         self._engine: IQMBackendBase = self._provider.get_backend()
-        self.name: str = "iqm-generic"
+
+        self.name: str = name
+        self.num_qubits = self._engine.num_qubits
 
     def run(self, circuit: str) -> JobV1 | None:
         compiled_circuit = qasm2_to_qiskit(circuit)

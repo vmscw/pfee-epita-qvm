@@ -5,9 +5,7 @@ class IQMGarnet20q(IQMProvided):
     """Backend relying on the IQM Garnet quantum computer with 20 qubits."""
 
     def __init__(self):
-        super().__init__(name="garnet")
-        self.name = "iqm-garnet-20q"
-        self.num_qubits = 20
+        super().__init__("iqm-garnet-20q", "garnet")
 
 
 __all__ = ["IQMGarnet20q"]

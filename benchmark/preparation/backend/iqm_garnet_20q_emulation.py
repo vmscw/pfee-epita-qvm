@@ -1,4 +1,3 @@
-from iqm.iqm_client import CircuitValidationError
 import warnings
 
 from iqm.qiskit_iqm import IQMFakeGarnet
@@ -8,8 +7,10 @@ from qiskit.providers.job import JobV1
 from benchmark.config import invoke_config
 from benchmark.utils import qasm2_to_qiskit
 
+from benchmark.preparation.backend.iqm_base import IQMProvided
 
-class IQMGarnet20qEmulation:
+
+class IQMGarnet20qEmulation(IQMProvided):
     """Backend relying on the IQM Garnet quantum computer with 20 qubits.
 
     This backend is a mock version, which emulates the computer under realistic
@@ -40,14 +41,7 @@ class IQMGarnet20qEmulation:
             )
             return None
 
-        try:
-            # FIXME: remove this. schedulers want to do their own transpilation
-            transpiled_circuit = transpile(qiskit_circuit, self._engine)
-            return self._engine.run(transpiled_circuit, shots=self._num_shots)
-        except CircuitValidationError as e:
-            warnings.warn(
-                f"Failed to validate circuit for Garnet backend. Reason: {e}"
-            )
+        return super().run(circuit)
 
 
 __all__ = ["IQMGarnet20qEmulation"]

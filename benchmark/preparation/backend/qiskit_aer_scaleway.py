@@ -18,14 +18,10 @@ class QiskitAerScaleway(ScalewayProvided):
     """
 
     def __init__(self):
-        super().__init__(backend="EMU-AER-H100")
+        super().__init__("qiskit-aer-scaleway", "EMU-AER-32C-256M")
 
         config = invoke_config()
-
         self._max_size = config.debug_circuit_max_size
-
-        self.num_qubits = 25
-        self.name = "qiskit-aer-scaleway"
 
     def run(self, circuit: str) -> BaseJob | None:
         qiskit_circuit = qasm2_to_qiskit(circuit)
