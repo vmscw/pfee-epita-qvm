@@ -1,6 +1,10 @@
+from collections.abc import Sequence
 import warnings
+
 from qiskit.providers.exceptions import JobError
-from benchmark.experiment import Experiment
+
+from benchmark.preparation import Job
+
 from benchmark.measurement.globals import (
     Record,
     circuits_results,
@@ -31,7 +35,7 @@ def _load_record(target: str, record: Record) -> None:
         raise KeyError(target)
 
 
-def measure(experiment: Experiment) -> bool:
+def measure(id: str, jobs: Sequence[Job], *, total_qubits: int) -> bool:
     """Add the results of an experiment to the benchmark results.
 
     During measurements, the following metrics are computed.
@@ -48,35 +52,51 @@ def measure(experiment: Experiment) -> bool:
                           simulation) afterwards
 
     Args:
-        experiment (Experiment): an experiment
+        id (str): a id representing the composite jobs
+        jobs (dict[str, Job]): the jobs composing the batch
+        total_qubits (int): the total qubits of the QPU the jobs have run on
 
     Returns:
-        bool: True if all metrics could have been extracted from results.
-              False otherwise.
+        bool: True if the job could be successfully registered. False otherwise.
     """
-    job_id = experiment.job.id
-    n_qubits = experiment.n_qubits
-    total_qubits = experiment.backend.num_qubits
-
-    try:
-        results = experiment.job.result()
-    except JobError:
-        warnings.warn(
-            f"Execution failed for job {job_id} containing the followings "
-            f"circuits: {experiment.job.circuits}. Its results will not be "
-            "added to the benchmark records."
-        )
+    if len(jobs) < 1:
+        warnings.warn(f"Empty job {id} found. Ignoring it.")
         return False
 
-    duration = experiment.job.duration()
+    job_id = id
+    n_qubits = sum(job.circuit.num_qubits for job in jobs)
+    total_circuits = 0
+    duration: float
 
-    for name, counts in results.items():
+    try:
+        duration = jobs[0].duration()
+    except Exception as e:
+        warnings.warn(
+            f"Failed to retrieve job duration for job {id} containing circuits: "
+            f"{[job.name for job in jobs]}. Reason: {e}"
+        )
+        duration = 0.0
+
+    for job in jobs:
+        name = job.name
+        num_qubits = job.circuit.num_qubits
+
+        try:
+            counts = job.result()
+        except JobError as e:
+            warnings.warn(
+                f"Execution failed for circuit {name}. Its results will not be "
+                f"added to the benchmark records. Reason: {e}"
+            )
+            continue
+
         # NOTE: almost every metric can be computed from the experiment alone.
         #       this is not the case for fidelity: it can be only computed
         #       using a reference, which is a run of the circuit in a noiseless
         #       environment
         circuit_record = {
             "name": name,
+            "num_qubits": num_qubits,
             "duration": duration,
             "job_id": job_id,
         }
@@ -88,10 +108,19 @@ def measure(experiment: Experiment) -> bool:
         }
         _load_record("counts", counts_record)
 
+        total_circuits += 1
+
+    if total_circuits < 1:
+        warnings.warn(
+            f"Cancelling registration of job {id} because no circuits were successfully "
+            " registered."
+        )
+        return False
+
     runtime_record = {
         "job_id": job_id,
         "n_qubits": n_qubits,
-        "n_circuits": experiment.n_circuits,
+        "n_circuits": total_circuits,
         "duration": duration,
         "throughput": round(n_qubits / total_qubits, 6),
     }

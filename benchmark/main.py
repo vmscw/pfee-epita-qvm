@@ -1,3 +1,4 @@
+from collections.abc import Iterable, Generator
 from datetime import datetime
 import logging
 from os import PathLike
@@ -6,16 +7,23 @@ import random
 import warnings
 
 from benchmark.config import invoke_config
-from benchmark.experiment import run
+from benchmark.experiment import run, gather
 from benchmark.measurement import measure, save_measurements, save_metadata
-from benchmark.preparation import get_cases, get_backend, get_scheduler
+from benchmark.preparation import (
+    get_cases,
+    get_backend,
+    get_scheduler,
+    Scheduler,
+    Case,
+    Job,
+)
 from benchmark.utils import build_color_handler
 
 
 LOADING_BENCHMARK = "Loadng benchmark {} with args: scheduler: {}, backend: {}"
-STARTING_BENCHMARK = "Starting benchmark {}"
-GENERATING_EXPERIMENT = "Generating experiments for batch containing {} circuits: {}"
-WAITING_FOR_EXPERIMENT = "Started experiment with job id {} containing {} circuits: {}"
+STARTING_BENCHMARK = "Starting benchmark {}."
+RUNNING_CASE = "Running benchmark case {} containing {} qubits."
+MEASURING_CASES = "Measuring jobs handling {} cases."
 
 
 logging.basicConfig(
@@ -40,6 +48,47 @@ def setup_benchmark() -> None:
     random.seed(CONFIG.seed)
 
 
+def start_benchmark(
+    scheduler: Scheduler, cases: Iterable[Case]
+) -> Generator[Job, None, None]:
+    """Start the benchmark with the provided cases !
+
+    Args:
+        scheduler (Scheduler): a scheduler
+        cases (Iterable[Case]): the cases to benchmark the scheduler on
+
+    Returns:
+        Generator[Job, None, None]: a series of job
+    """
+    for case in cases:
+        name = case.name
+
+        if case.circuit is None:
+            logger.warning(
+                f"Benchmark case {name} at {case.path} did not load correctly. Skipping it."
+            )
+            continue
+
+        logger.info(RUNNING_CASE.format(case.name, case.circuit.num_qubits))
+
+        job: Job | None
+
+        try:
+            job = run(scheduler, case)
+        except Exception as e:
+            logger.error(
+                f"Failed to run benchmark case {e} due to an unexpected error."
+                f"\nType: {type(e)}. Reason: {e}"
+            )
+            continue
+
+        if job is None:
+            logger.warning(f"Job for benchmark case {name} was skipped.")
+            continue
+
+        yield job
+
+
 def run_benchmark() -> Path:
     """Run a benchmark and return its results.
 
@@ -57,22 +106,19 @@ def run_benchmark() -> Path:
 
     logger.debug(LOADING_BENCHMARK.format(name, CONFIG.scheduler, CONFIG.backend))
 
-    batches = get_cases()
+    cases = get_cases()
     backend = get_backend(CONFIG.backend)
     scheduler = get_scheduler(CONFIG.scheduler, backend=backend)
 
     logger.debug(STARTING_BENCHMARK.format(name))
 
-    for batch in batches:
-        logger.info(GENERATING_EXPERIMENT.format(len(batch), batch.names))
+    benchmark = start_benchmark(scheduler, cases)
+    raw_jobs = gather(benchmark)
 
-        for experiment in run(scheduler, backend, batch):
-            logger.info(
-                WAITING_FOR_EXPERIMENT.format(
-                    experiment.job.id, experiment.n_circuits, experiment.job.circuits
-                ),
-            )
-            measure(experiment)
+    logger.info(MEASURING_CASES.format(len(raw_jobs)))
+
+    for id, jobs in raw_jobs.items():
+        measure(id, jobs, total_qubits=backend.num_qubits)
 
     output = save_metadata(name, scheduler, backend)
     save_measurements(name)

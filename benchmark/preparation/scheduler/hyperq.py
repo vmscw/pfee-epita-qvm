@@ -1,7 +1,7 @@
 from collections import Counter
 
+from benchmark.preparation.cases import Case
 from benchmark.preparation.backend import Backend
-from benchmark.preparation.batch import Batch
 
 
 class HyperQJob:
@@ -19,9 +19,10 @@ class HyperQ:
     """
 
     def __init__(self, backend: Backend):
+        self.name = "hyper_q"
         self.backend: Backend = backend
 
-    def run(self, batch: Batch) -> list[HyperQJob]:
+    def run(self, case: Case) -> HyperQJob | None:
         raise NotImplementedError
 
 
