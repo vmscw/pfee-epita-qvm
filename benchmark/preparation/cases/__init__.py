@@ -1,18 +1,28 @@
 from collections.abc import Generator
+from pathlib import Path
 
-from benchmark.preparation import Batch
+from qiskit import QuantumCircuit
+
+
+class Case:
+    def __init__(self, name: str, path: Path, source: str, circuit: QuantumCircuit | None = None):
+        self.name: str = name
+        self.path: Path = path
+        self.source: str = source
+        self.circuit: QuantumCircuit | None = circuit
+
+
 from benchmark.preparation.cases.qasmbench import (
     qasmbench_small,
     qasmbench_medium,
 )
 
 
-def get_cases() -> Generator[Batch, None, None]:
+def get_cases() -> Generator[Case, None, None]:
     """Return the benchmark cases.
 
     Returns:
-        list[list[str]]: A list of batchs containing circuits in OpenQASM
-                         format.
+        Generator[Case, None, None]: a lazy loader of benchmark cases
     """
     yield from qasmbench_small()
     yield from qasmbench_medium()

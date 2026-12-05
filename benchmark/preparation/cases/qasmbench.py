@@ -2,8 +2,10 @@ from collections.abc import Generator, Iterable
 import itertools
 from pathlib import Path
 import random
+import warnings
 
-from benchmark.preparation import Batch
+from benchmark.preparation.cases import Case
+from benchmark.utils import qasm2_to_qiskit
 
 
 def _initialize_benchmark_path() -> Path:
@@ -44,38 +46,32 @@ INVALID_CASES = {
 }
 
 
-def _preprocess(cases: Iterable[Path]) -> Generator[Batch, None, None]:
+def _preprocess(cases: Iterable[Path]) -> Generator[Case, None, None]:
     """Preprocess an iterable of paths to OpenQASM files and yield them back.
 
     Args:
         cases (Iterable[Path]): an iterable of paths to OpenQASM files
 
     Returns:
-        Generator[Batch, None, None]: An iterable of Batch instances
+        Generator[Case, None, None]: An iterable of benchmark cases
     """
-    iterator = iter(cases)
+    for case in cases:
+        name = case.stem
+        path = case / f"{name}.qasm"
+        source = path.read_text()
+        circuit = qasm2_to_qiskit(source)
 
-    while slice := itertools.islice(iterator, random.randint(2, 7)):
-        batch_files = tuple(slice)
-        names = (case.stem for case in batch_files)
-        circuits = (Path.read_text(case / f"{case.stem}.qasm") for case in batch_files)
-
-        batch = Batch(names, circuits)
-
-        if len(batch) < 1:
-            break
-
-        yield batch
+        yield Case(name, path, source, circuit)
 
 
-def _iterate_over(category: str) -> Generator[Batch, None, None]:
-    """Iterate over a category of QASMBench and return batches of cases.
+def _iterate_over(category: str) -> Generator[Case, None, None]:
+    """Iterate over a category of QASMBench and return benchmark cases.
 
     Args:
         category (str): a QASMBench category
 
     Returns:
-        Generator[Batch, None, None]: an iterable of batches of cases
+        Generator[Case, None, None]: An iterable of benchmark cases
 
     Raises:
         AssertionError: if the category doesn't exist
@@ -93,11 +89,11 @@ def _iterate_over(category: str) -> Generator[Batch, None, None]:
     yield from _preprocess(cases)
 
 
-def qasmbench_small() -> Generator[Batch, None, None]:
+def qasmbench_small() -> Generator[Case, None, None]:
     """Iterate over the small category of the QASMBench project.
 
     Returns:
-        Generator[Batch, None, None]: an iterable of batches of cases
+        Generator[Case, None, None]: An iterable of benchmark cases
 
     See-Also:
         https://github.com/pnnl/QASMBench/tree/master/small
@@ -105,11 +101,11 @@ def qasmbench_small() -> Generator[Batch, None, None]:
     yield from _iterate_over("small")
 
 
-def qasmbench_medium() -> Generator[Batch, None, None]:
+def qasmbench_medium() -> Generator[Case, None, None]:
     """Iterate over the small category of the QASMBench project.
 
     Returns:
-        Generator[Batch, None, None]: an iterable of batches of cases
+        Generator[Case, None, None]: An iterable of benchmark cases
 
     See-Also:
         https://github.com/pnnl/QASMBench/tree/master/medium
