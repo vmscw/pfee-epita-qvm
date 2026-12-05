@@ -1,13 +1,72 @@
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
+from typing import TypeVar
 import warnings
 
+from iqm.qiskit_iqm import IQMJob
+from iqm.station_control.interface.models.jobs import TimelineEntry
 from qiskit import QuantumCircuit
 from qiskit.providers import JobV1
 
 from benchmark.preparation.cases import Case
 from benchmark.preparation.backend import Backend
 from benchmark.utils import qasm2_to_qiskit
+
+
+T = TypeVar("T")
+
+
+def _extract(iterable: Iterable[T], where: Callable[[T], bool]) -> T | None:
+    """Return the first element from a iterable object that matches a predicate.
+
+    Return None if the iterable is empty or no element in the iterable matches
+    the predicate.
+
+    Args:
+        iterable (Iterable[T]): an iterable
+        where (Callable[T]): a predicate the returned element should validate
+
+    Returns:
+        T | None: The first element matching the predicate if it exists. None
+                  otherwise.
+    """
+    query = filter(where, iter(iterable))
+    return next(query, None)
+
+
+def _extract_iqm_job_duration(job: IQMJob) -> float:
+    """Extract the job execution duration from an IQM job.
+
+    Returns a duration of 0.0 if the timeline events of the job matching the
+    execution start or end could not be found.
+
+    Args:
+        job (IQMJob): a job instance, specifically from the IQM runtime
+
+    Returns:
+        float: Its execution duration in milliseconds.
+    """
+    result = job.result()
+    metadata = result._metadata
+
+    timeline: list[TimelineEntry] | None = metadata.get("timeline", None)
+
+    if not timeline:
+        warnings.warn(f"could not retrieve timeline for iqm job {job.job_id()}")
+        return 0.0
+
+    start = _extract(timeline, where=lambda event: event.status == "execution_started")
+    end = _extract(timeline, where=lambda event: event.status == "execution_ended")
+
+    if not start or not end:
+        warnings.warn(
+            f"could not determine execution start or end for iqm job {job.job_id()}"
+        )
+        return 0.0
+
+    duration = end.timestamp - start.timestamp
+
+    return duration.microseconds / 1000
 
 
 class SequentialJob:
@@ -27,6 +86,9 @@ class SequentialJob:
         return result.get_counts()
 
     def duration(self) -> float:
+        if isinstance(self._job, IQMJob):
+            return _extract_iqm_job_duration(self._job)
+
         result = self._job.result()
 
         duration_s = result.metadata.get("time_taken_execute", 0.0)
