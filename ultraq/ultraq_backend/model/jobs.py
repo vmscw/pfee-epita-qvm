@@ -3,7 +3,8 @@
 A job goes through three forms in the hypervisor:
 `Job` (validated, queued) -> scheduling decision `(Job, vms)` -> `PlacedJob`
 (circuit + physical qubits), and placed jobs run together in a `Batch`.
-The `Job` also carries its own state (status, counts or error) for its whole life.
+The `Job` also carries its own state (status, counts or error) and its timings
+(`time.monotonic()` seconds) for its whole life.
 
 This module holds data only: no validation, policy, mapping or execution logic.
 """
@@ -35,15 +36,30 @@ class Job:
     status:  where the job is in its life cycle.
     counts:  its counts once DONE ({bitstring: int}, bit 0 rightmost), else None.
     error:   the cause once ERROR, else None.
+    submitted_at:   `time.monotonic()` when the job entered the queue.
+    finished_at:    `time.monotonic()` when it became DONE or ERROR, else None.
+    execution_time: seconds taken by the execution of its batch's composite
+                    circuit (shared by the jobs of the batch); None if the job
+                    never reached the executor.
     """
 
     job_id: str
     request: dict[str, Any]
     shots: int
     circuit: QuantumCircuit
+    submitted_at: float
     status: JobState = JobState.QUEUED
     counts: dict[str, int] | None = None
     error: Exception | None = None
+    finished_at: float | None = None
+    execution_time: float | None = None
+
+    @property
+    def total_time(self) -> float | None:
+        """Seconds from submission to the end of the job (DONE or ERROR); None until then."""
+        if self.finished_at is None:
+            return None
+        return self.finished_at - self.submitted_at
 
 
 Decision = tuple[Job, list[str]]
