@@ -61,8 +61,10 @@ class UltraqJob(JobV1):
         return self._hypervisor.job(self.job_id()).total_time
 
     def execution_time(self) -> float | None:
-        """Seconds taken to execute the composite circuit the job ran in (shared by
-        the jobs of its batch); None until executed, or if it failed before."""
+        """Seconds the backend reports for running the composite circuit the job
+        ran in (Aer `time_taken`, IQM timeline `execution_started` ->
+        `execution_ended`; shared by the jobs of its batch); None until done, if
+        the backend gives none or if the job failed."""
         return self._hypervisor.job(self.job_id()).execution_time
 
     def result(self) -> Result:

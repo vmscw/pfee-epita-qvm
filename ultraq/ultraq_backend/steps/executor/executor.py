@@ -6,8 +6,9 @@ not know the VMs, the queue nor the scheduling policy. The batch becomes one
 circuit (`combine`), run as-is on the physical qubits chosen by ultraq; its
 counts are split back per job (`split_counts`).
 
-`Executor` is abstract: subclasses only create the backend (`make_backend`):
-`AerExecutor` (`aer.py`), `IQMExecutor` (`iqm.py`).
+`Executor` is abstract: subclasses create the backend (`make_backend`):
+`AerExecutor` (`aer.py`), `IQMExecutor` (`iqm.py`), and may override the
+`failure_reason` and `execution_time` hooks.
 
 `execute` blocks until the backend returns (for IQM: queue + execution, polled
 over HTTP). The hypervisor calls it outside its lock, so `submit`/`result`
@@ -37,6 +38,8 @@ class Executor(ABC):
 
     `job_ids`: id of the backend job of each executed batch, in order (to get a
     remote job back after a crash, e.g. `backend.retrieve_job(job_id)`).
+    `last_execution_time`: execution time reported by the backend for the last
+    `execute` (`execution_time`), None if it gave none or the run failed.
     """
 
     def __init__(
@@ -48,6 +51,7 @@ class Executor(ABC):
         self.run_options = dict(run_options or {})
         self.result_options = dict(result_options or {})
         self.job_ids: list[str] = []
+        self.last_execution_time: float | None = None
 
     @abstractmethod
     def make_backend(self) -> Any:
@@ -71,6 +75,12 @@ class Executor(ABC):
         """Why the backend job failed (for the RuntimeError of `execute`)."""
         return str(result.status)
 
+    def execution_time(self, job: Any, result: Any) -> float | None:
+        """Seconds the backend reports for running the job (the Qiskit
+        `result.time_taken`, e.g. Aer), None if the result has none."""
+        time_taken = getattr(result, "time_taken", None)
+        return None if time_taken is None else float(time_taken)
+
     def execute(self, batch: list[PlacedJob], shots: int) -> list[dict[str, int]]:
         """Run `combine(batch)` `shots` times and return the counts of each
         job, in batch order, split by register name (`split_counts`).
@@ -79,8 +89,10 @@ class Executor(ABC):
         as many characters as the job circuit's clbits, no spaces. A register
         missing from the backend's keys (IQM drops never-measured registers)
         reads as all zeros. Returns [] for an empty batch; raises RuntimeError
-        if the backend reports a failed result.
+        if the backend reports a failed result. Sets `last_execution_time`
+        (None unless the run succeeded).
         """
+        self.last_execution_time = None
         if not batch:
             return []
         circuit = self.combine(batch)
@@ -96,6 +108,7 @@ class Executor(ABC):
         log.debug("backend job %s done in %.2f s", job_id, time.monotonic() - start)
         if not result.success:
             raise RuntimeError(f"backend job {job_id} failed: {self.failure_reason(job, result)}")
+        self.last_execution_time = self.execution_time(job, result)
         per_job = split_counts(result.get_counts(), circuit)
         if log.isEnabledFor(logging.DEBUG):
             for placed, counts in zip(batch, per_job, strict=True):

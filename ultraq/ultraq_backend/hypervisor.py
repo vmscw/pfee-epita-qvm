@@ -12,7 +12,9 @@ This module must not know any vendor (the `ChipLayout` carries the chip); runnin
 batch is delegated to the `Executor`. It logs the hypervisor life cycle, each
 submitted and finished job and each batch with its duration (failures with
 their traceback). Each job records its timings (`Job.submitted_at`,
-`finished_at`, `execution_time`, `total_time`).
+`finished_at`, `total_time`) and the execution time its batch's run took as
+reported by the backend (`Job.execution_time`, from
+`Executor.last_execution_time`).
 """
 
 from __future__ import annotations
@@ -270,19 +272,16 @@ class Hypervisor:
                         f"executor returned {len(counts)} results for {len(batch.jobs)} jobs"
                     )
             except Exception as exc:  # the target may raise anything
-                elapsed = time.monotonic() - start
-                log.exception("batch failed after %.2f s", elapsed)
+                log.exception("batch failed after %.2f s", time.monotonic() - start)
                 with self._lock:
                     for job in jobs:
-                        job.execution_time = elapsed
                         self._finish(job, error=exc)
                 continue
-            elapsed = time.monotonic() - start
-            log.info("batch done in %.2f s", elapsed)
+            log.info("batch done in %.2f s", time.monotonic() - start)
             with self._lock:
                 self.history.append([(job.job_id, list(vms)) for job, vms in decisions])
                 for job, job_counts in zip(jobs, counts, strict=True):
-                    job.execution_time = elapsed
+                    job.execution_time = self.executor.last_execution_time
                     self._finish(job, counts=dict(job_counts))
 
     def _finish(self, job: Job, counts: dict[str, int] | None = None, error: Exception | None = None) -> None:

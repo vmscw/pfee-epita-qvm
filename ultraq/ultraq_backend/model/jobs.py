@@ -38,9 +38,11 @@ class Job:
     error:   the cause once ERROR, else None.
     submitted_at:   `time.monotonic()` when the job entered the queue.
     finished_at:    `time.monotonic()` when it became DONE or ERROR, else None.
-    execution_time: seconds taken by the execution of its batch's composite
-                    circuit (shared by the jobs of the batch); None if the job
-                    never reached the executor.
+    execution_time: seconds the backend reports for running its batch's
+                    composite circuit (Aer `time_taken`, IQM timeline
+                    `execution_started` -> `execution_ended`; shared by the
+                    jobs of the batch); None if the backend gives none or the
+                    job did not run successfully.
     """
 
     job_id: str
