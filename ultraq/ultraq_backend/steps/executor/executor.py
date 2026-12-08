@@ -7,7 +7,7 @@ circuit (`combine`), run as-is on the physical qubits chosen by ultraq; its
 counts are split back per job (`split_counts`).
 
 `Executor` is abstract: subclasses only create the backend (`make_backend`):
-`AerExecutor` (`aer.py`), `IQMExecutor` (`iqm.py`).
+`AerExecutor` (`aer.py`), `IQMExecutor` (`iqm.py`), `IQMFakeExecutor` (`iqm_fake.py`).
 
 `execute` blocks until the backend returns (for IQM: queue + execution, polled
 over HTTP). The hypervisor calls it outside its lock, so `submit`/`result`
