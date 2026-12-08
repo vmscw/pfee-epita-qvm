@@ -3,7 +3,7 @@
 A job goes through three forms in the hypervisor:
 `Job` (validated, queued) -> scheduling decision `(Job, vms)` -> `PlacedJob`
 (circuit + physical qubits), and placed jobs run together in a `Batch`.
-The `Job` also carries its own state (status, counts or error) for its whole life.
+The `Job` also carries its own state (status, placement, counts or error) for its whole life.
 
 This module holds data only: no validation, policy, mapping or execution logic.
 """
@@ -33,6 +33,10 @@ class Job:
     request: {"category": name} or {"vms": [vm names]}; circuit qubit i is node
              i of the request's graph (category graph or fused graph).
     status:  where the job is in its life cycle.
+    vms:     the VM names it runs on, once placed (by the scheduler for a
+             category job), else None.
+    physical_qubits: physical_qubits[i] is the physical qubit (chip index) of
+             circuit qubit i, once placed, else None.
     counts:  its counts once DONE ({bitstring: int}, bit 0 rightmost), else None.
     error:   the cause once ERROR, else None.
     """
@@ -42,6 +46,8 @@ class Job:
     shots: int
     circuit: QuantumCircuit
     status: JobState = JobState.QUEUED
+    vms: list[str] | None = None
+    physical_qubits: list[int] | None = None
     counts: dict[str, int] | None = None
     error: Exception | None = None
 
