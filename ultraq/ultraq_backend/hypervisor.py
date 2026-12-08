@@ -54,7 +54,8 @@ class Hypervisor:
     `stop()` when done.
 
     Attributes: `chip_layout`, `virtual_topology` (categories and VMs), `jobs`
-    ({job_id: Job}, every submitted job with its status, counts or error),
+    ({job_id: Job}, every submitted job with its status, VMs and physical
+    qubits once placed, counts or error),
     `queue` (the jobs still waiting, in arrival order), `history` (per
     executed batch, the list of (job_id, VM names used)).
     """
@@ -257,7 +258,8 @@ class Hypervisor:
                     for job in jobs:
                         self._finish(job, error=exc)
                     continue
-                for job in jobs:
+                for job, vms, placed in zip(jobs, batch.vms, batch.jobs, strict=True):
+                    job.vms, job.physical_qubits = vms, placed.physical_qubits
                     job.status = JobState.RUNNING
             log.info("batch of %d job(s): %s", len(decisions), _placements(decisions))
             start = time.monotonic()

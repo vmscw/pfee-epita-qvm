@@ -5,9 +5,12 @@ to Qiskit's `JobStatus` and turns the job counts
 into a standard `qiskit.result.Result` (so `get_counts()` works as with Aer,
 and `memory=True` for the primitives).
 
-This module must not know the scheduling, the VMs used or any physical
-qubit: it only sees a job id, a status string and counts. Result fetches
-are logged at DEBUG.
+`vms()` and `physical_qubits()` read where the hypervisor placed the job
+(None until placed); they are not part of the Result.
+
+This module must not know the scheduling nor the mapping: it only reads a
+job id, a status string, counts and the placement the hypervisor recorded.
+Result fetches are logged at DEBUG.
 """
 
 from __future__ import annotations
@@ -53,6 +56,16 @@ class UltraqJob(JobV1):
     def status(self) -> JobStatus:
         """Current status of the job, as a `qiskit.providers.JobStatus`."""
         return JobStatus[self._hypervisor.status(self.job_id())]  # JobState names = JobStatus names
+
+    def vms(self) -> list[str] | None:
+        """Names of the VMs the job runs on (picked by the scheduler for a
+        category job); None until the job is placed."""
+        return self._hypervisor.job(self.job_id()).vms
+
+    def physical_qubits(self) -> list[int] | None:
+        """Physical qubit (chip index) of each circuit qubit: element i is
+        that of qubit i; None until the job is placed."""
+        return self._hypervisor.job(self.job_id()).physical_qubits
 
     def result(self) -> Result:
         """The job result (cached). Raises JobError if the job failed.
