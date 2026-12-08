@@ -7,6 +7,7 @@ ultraq runs **several quantum programs at the same time on one chip** by cutting
 - A **hypervisor** (`ultraq_backend.Hypervisor`) queues circuits, places them on free VMs, combines them into one circuit, runs it and gives each job its own counts.
 - Users write **plain Qiskit** through `ultraq_qiskit_connector`: `transpile(qc, backend)`, `backend.run(qc)`, `job.result().get_counts()`.
 - Execution runs on **Aer** (no noise model) or, as-is, on the **real IQM chip** through iqm-client (`Hypervisor(chip, executor=IQMExecutor(chip))`).
+- To test without IQM credits, `IQMFakeExecutor(chip)` simulates Garnet locally with iqm-client's built-in noise profile (not the snapshot's).
 
 ## Install and run
 
