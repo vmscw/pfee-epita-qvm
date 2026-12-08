@@ -3,7 +3,8 @@
 A job goes through three forms in the hypervisor:
 `Job` (validated, queued) -> scheduling decision `(Job, vms)` -> `PlacedJob`
 (circuit + physical qubits), and placed jobs run together in a `Batch`.
-The `Job` also carries its own state (status, counts or error) for its whole life.
+The `Job` also carries its own state (status, counts or error, backend metadata)
+for its whole life.
 
 This module holds data only: no validation, policy, mapping or execution logic.
 """
@@ -35,6 +36,9 @@ class Job:
     status:  where the job is in its life cycle.
     counts:  its counts once DONE ({bitstring: int}, bit 0 rightmost), else None.
     error:   the cause once ERROR, else None.
+    backend_metadata: once DONE, what the backend reported about the run of
+             its batch (`Executor.last_metadata`, the same for every job of
+             the batch) if the hypervisor records it, else None.
     """
 
     job_id: str
@@ -44,6 +48,7 @@ class Job:
     status: JobState = JobState.QUEUED
     counts: dict[str, int] | None = None
     error: Exception | None = None
+    backend_metadata: dict[str, Any] | None = None
 
 
 Decision = tuple[Job, list[str]]
