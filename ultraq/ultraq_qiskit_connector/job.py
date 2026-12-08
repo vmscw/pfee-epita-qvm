@@ -6,8 +6,9 @@ into a standard `qiskit.result.Result` (so `get_counts()` works as with Aer,
 and `memory=True` for the primitives).
 
 This module must not know the scheduling, the VMs used or any physical
-qubit: it only sees a job id, a status string and counts. Result fetches
-are logged at DEBUG.
+qubit: it only sees a job id, a status string, counts and the backend
+metadata recorded by the hypervisor (`backend_metadata()`, kept out of the
+Result). Result fetches are logged at DEBUG.
 """
 
 from __future__ import annotations
@@ -68,6 +69,12 @@ class UltraqJob(JobV1):
             self._result = self._build_result(counts)
             log.debug("job %s: result fetched (%d outcomes)", self.job_id()[:8], len(counts))
         return self._result
+
+    def backend_metadata(self) -> dict[str, Any] | None:
+        """What the backend reported about the run of this job's batch (see
+        `Executor.execute`); None until the job is DONE, or if the hypervisor
+        was created with `backend_metadata=False` (the default). Does not wait."""
+        return self._hypervisor.job(self.job_id()).backend_metadata
 
     def _build_result(self, counts: dict[str, int]) -> Result:
         """Standard Qiskit Result from counts (bitstrings, bit 0 rightmost)."""

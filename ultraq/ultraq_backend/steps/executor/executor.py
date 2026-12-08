@@ -37,6 +37,8 @@ class Executor(ABC):
 
     `job_ids`: id of the backend job of each executed batch, in order (to get a
     remote job back after a crash, e.g. `backend.retrieve_job(job_id)`).
+    `last_metadata`: what the backend reported about the last successful run
+    (see `execute`), None before the first one.
     """
 
     def __init__(
@@ -48,6 +50,7 @@ class Executor(ABC):
         self.run_options = dict(run_options or {})
         self.result_options = dict(result_options or {})
         self.job_ids: list[str] = []
+        self.last_metadata: dict[str, Any] | None = None
 
     @abstractmethod
     def make_backend(self) -> Any:
@@ -80,6 +83,11 @@ class Executor(ABC):
         missing from the backend's keys (IQM drops never-measured registers)
         reads as all zeros. Returns [] for an empty batch; raises RuntimeError
         if the backend reports a failed result.
+
+        Also sets `last_metadata` to everything the backend returned about the
+        run: the Qiskit result as a dict (`result.to_dict()`, including the
+        backend's own fields, e.g. IQM `timeline` and `calibration_set_id`),
+        without the counts of the composite circuit (`data` of each experiment).
         """
         if not batch:
             return []
@@ -96,6 +104,9 @@ class Executor(ABC):
         log.debug("backend job %s done in %.2f s", job_id, time.monotonic() - start)
         if not result.success:
             raise RuntimeError(f"backend job {job_id} failed: {self.failure_reason(job, result)}")
+        self.last_metadata = result.to_dict()
+        for experiment in self.last_metadata["results"]:
+            experiment.pop("data", None)  # the composite counts: data, not metadata
         per_job = split_counts(result.get_counts(), circuit)
         if log.isEnabledFor(logging.DEBUG):
             for placed, counts in zip(batch, per_job, strict=True):

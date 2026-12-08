@@ -49,6 +49,9 @@ class Hypervisor:
                  `Executor` subclass in tests).
     interval:    seconds between two runs of the queue by the background
                  thread (started here, a daemon thread); must be > 0.
+    backend_metadata: if True, each DONE job gets in `job.backend_metadata`
+                 what the backend reported about the run of its batch
+                 (`Executor.last_metadata`); if False (default) it stays None.
 
     Use it as a context manager (`with Hypervisor(...) as hv:`) or call
     `stop()` when done.
@@ -56,7 +59,7 @@ class Hypervisor:
     Attributes: `chip_layout`, `virtual_topology` (categories and VMs), `jobs`
     ({job_id: Job}, every submitted job with its status, counts or error),
     `queue` (the jobs still waiting, in arrival order), `history` (per
-    executed batch, the list of (job_id, VM names used)).
+    executed batch, the list of (job_id, VM names used)), `backend_metadata`.
     """
 
     def __init__(
@@ -64,6 +67,7 @@ class Hypervisor:
         chip_layout: PhysicalChip | ChipLayout | str | Path,
         executor: Executor | None = None,
         interval: float = 0.5,
+        backend_metadata: bool = False,
     ) -> None:
         if not interval > 0:
             raise ValueError(f"interval must be > 0, got {interval!r}")
@@ -73,6 +77,7 @@ class Hypervisor:
             chip_layout = ChipLayout.from_file(chip_layout)
         self.chip_layout = chip_layout
         self.executor = executor if executor is not None else AerExecutor()
+        self.backend_metadata = backend_metadata
         self.scheduler = Scheduler(self.virtual_topology)
         self.mapper = Mapper(self.chip_layout)
         self.jobs: dict[str, Job] = {}
@@ -277,6 +282,8 @@ class Hypervisor:
             with self._lock:
                 self.history.append([(job.job_id, list(vms)) for job, vms in decisions])
                 for job, job_counts in zip(jobs, counts, strict=True):
+                    if self.backend_metadata:
+                        job.backend_metadata = dict(self.executor.last_metadata)
                     self._finish(job, counts=dict(job_counts))
 
     def _finish(self, job: Job, counts: dict[str, int] | None = None, error: Exception | None = None) -> None:
