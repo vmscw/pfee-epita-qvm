@@ -11,7 +11,10 @@ same window can share a batch; `result()` only waits; `stop()` (or leaving a
 This module must not know any vendor (the `ChipLayout` carries the chip); running a
 batch is delegated to the `Executor`. It logs the hypervisor life cycle, each
 submitted and finished job and each batch with its duration (failures with
-their traceback).
+their traceback). Each job records its timings (`Job.submitted_at`,
+`finished_at`, `total_time`) and the execution time its batch's run took as
+reported by the backend (`Job.execution_time`, from
+`Executor.last_execution_time`).
 """
 
 from __future__ import annotations
@@ -54,7 +57,8 @@ class Hypervisor:
     `stop()` when done.
 
     Attributes: `chip_layout`, `virtual_topology` (categories and VMs), `jobs`
-    ({job_id: Job}, every submitted job with its status, counts or error),
+    ({job_id: Job}, every submitted job with its status, counts or error and
+    timings),
     `queue` (the jobs still waiting, in arrival order), `history` (per
     executed batch, the list of (job_id, VM names used)).
     """
@@ -136,7 +140,13 @@ class Hypervisor:
             request = {"category": category}
         else:  # canonical order: the same fused graph whatever the order given
             request = {"vms": self.virtual_topology.canonical_vms(vms)}
-        job = Job(uuid.uuid4().hex, request, shots, circuit)
+        job = Job(
+            job_id=uuid.uuid4().hex,
+            request=request,
+            shots=shots,
+            circuit=circuit,
+            submitted_at=time.monotonic(),
+        )
         with self._lock:
             if self._stop.is_set():
                 raise RuntimeError("hypervisor stopped: create a new one to submit jobs")
@@ -277,11 +287,13 @@ class Hypervisor:
             with self._lock:
                 self.history.append([(job.job_id, list(vms)) for job, vms in decisions])
                 for job, job_counts in zip(jobs, counts, strict=True):
+                    job.execution_time = self.executor.last_execution_time
                     self._finish(job, counts=dict(job_counts))
 
     def _finish(self, job: Job, counts: dict[str, int] | None = None, error: Exception | None = None) -> None:
-        """Mark `job` DONE with its counts, or ERROR with its cause (lock held), and wake `result()` up."""
+        """Mark `job` DONE with its counts, or ERROR with its cause (lock held), timestamp it and wake `result()` up."""
         job.counts, job.error = counts, error
+        job.finished_at = time.monotonic()
         job.status = JobState.ERROR if error is not None else JobState.DONE
         if error is not None:
             log.error("job %s failed: %s", job.job_id[:8], error)
