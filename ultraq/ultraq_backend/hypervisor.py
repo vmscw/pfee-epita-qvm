@@ -140,7 +140,13 @@ class Hypervisor:
             request = {"category": category}
         else:  # canonical order: the same fused graph whatever the order given
             request = {"vms": self.virtual_topology.canonical_vms(vms)}
-        job = Job(uuid.uuid4().hex, request, shots, circuit, time.monotonic())
+        job = Job(
+            job_id=uuid.uuid4().hex,
+            request=request,
+            shots=shots,
+            circuit=circuit,
+            submitted_at=time.monotonic(),
+        )
         with self._lock:
             if self._stop.is_set():
                 raise RuntimeError("hypervisor stopped: create a new one to submit jobs")

@@ -63,7 +63,7 @@ class IQMExecutor(Executor):
 
     def failure_reason(self, job: Any, result: Any) -> str:
         """The IQM server's error message, else the result status."""
-        return job.error_message() or super().failure_reason(job, result)
+        return job.error_message() or str(result.status)
 
     def execution_time(self, job: Any, result: Any) -> float | None:
         """Seconds from `execution_started` to `execution_ended` in the IQM job

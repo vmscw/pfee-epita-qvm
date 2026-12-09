@@ -6,9 +6,9 @@ not know the VMs, the queue nor the scheduling policy. The batch becomes one
 circuit (`combine`), run as-is on the physical qubits chosen by ultraq; its
 counts are split back per job (`split_counts`).
 
-`Executor` is abstract: subclasses create the backend (`make_backend`):
-`AerExecutor` (`aer.py`), `IQMExecutor` (`iqm.py`), and may override the
-`failure_reason` and `execution_time` hooks.
+`Executor` is abstract: subclasses implement what depends on the backend,
+`make_backend`, `failure_reason` and `execution_time`: `AerExecutor`
+(`aer.py`), `IQMExecutor` (`iqm.py`).
 
 `execute` blocks until the backend returns (for IQM: queue + execution, polled
 over HTTP). The hypervisor calls it outside its lock, so `submit`/`result`
@@ -71,15 +71,16 @@ class Executor(ABC):
             circuit.compose(job.circuit, qubits=job.physical_qubits, clbits=list(creg), inplace=True)
         return circuit
 
+    @abstractmethod
     def failure_reason(self, job: Any, result: Any) -> str:
-        """Why the backend job failed (for the RuntimeError of `execute`)."""
-        return str(result.status)
+        """Why the backend job failed, as the backend reports it (for the
+        RuntimeError of `execute`); `job` is the backend job, `result` its
+        failed result."""
 
+    @abstractmethod
     def execution_time(self, job: Any, result: Any) -> float | None:
-        """Seconds the backend reports for running the job (the Qiskit
-        `result.time_taken`, e.g. Aer), None if the result has none."""
-        time_taken = getattr(result, "time_taken", None)
-        return None if time_taken is None else float(time_taken)
+        """Seconds the backend reports for running the composite circuit, None
+        if it reports none; `job` is the backend job, `result` its result."""
 
     def execute(self, batch: list[PlacedJob], shots: int) -> list[dict[str, int]]:
         """Run `combine(batch)` `shots` times and return the counts of each
