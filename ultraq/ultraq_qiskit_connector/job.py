@@ -3,12 +3,13 @@
 The job maps the hypervisor state (a `JobState`, compared as a plain string)
 to Qiskit's `JobStatus` and turns the job counts
 into a standard `qiskit.result.Result` (so `get_counts()` works as with Aer,
-and `memory=True` for the primitives).
+and `memory=True` for the primitives). `total_time()` and `execution_time()`
+give the job durations in seconds (not part of the Result).
 
 This module must not know the scheduling, the VMs used or any physical
-qubit: it only sees a job id, a status string, counts and the backend
-metadata recorded by the hypervisor (`backend_metadata()`, kept out of the
-Result). Result fetches are logged at DEBUG.
+qubit: it only sees a job id, a status string, counts, durations and the
+backend metadata recorded by the hypervisor (`backend_metadata()`, kept out
+of the Result). Result fetches are logged at DEBUG.
 """
 
 from __future__ import annotations
@@ -29,7 +30,8 @@ class UltraqJob(JobV1):
     `header` describes the classical bits of the circuit ({"name",
     "creg_sizes", "memory_slots"}), used to format the counts; `memory` asks
     for per-shot results (rebuilt from the counts, so the shot order is not
-    the measurement order).
+    the measurement order). `total_time()` and `execution_time()` give its
+    durations in seconds, None until available.
     """
 
     def __init__(
@@ -54,6 +56,17 @@ class UltraqJob(JobV1):
     def status(self) -> JobStatus:
         """Current status of the job, as a `qiskit.providers.JobStatus`."""
         return JobStatus[self._hypervisor.status(self.job_id())]  # JobState names = JobStatus names
+
+    def total_time(self) -> float | None:
+        """Seconds from submission to the end of the job (done or failed); None until then."""
+        return self._hypervisor.job(self.job_id()).total_time
+
+    def execution_time(self) -> float | None:
+        """Seconds the backend reports for running the composite circuit the job
+        ran in (Aer `time_taken`, IQM timeline `execution_started` ->
+        `execution_ended`; shared by the jobs of its batch); None until done, if
+        the backend gives none or if the job failed."""
+        return self._hypervisor.job(self.job_id()).execution_time
 
     def result(self) -> Result:
         """The job result (cached). Raises JobError if the job failed.
