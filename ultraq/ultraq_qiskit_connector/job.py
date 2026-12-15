@@ -7,9 +7,9 @@ and `memory=True` for the primitives). `total_time()` and `execution_time()`
 give the job durations in seconds (not part of the Result).
 
 `vms()` and `physical_qubits()` read where the hypervisor placed the job
-(None until placed); `backend_metadata()` reads what the backend reported
-about the run, as recorded by the hypervisor. None of them is part of the
-Result.
+(None until placed); `executor_backend_metadata()` reads what the backend
+reported about the run, as recorded by the hypervisor. None of them is part
+of the Result.
 
 This module must not know the scheduling nor the mapping: it only reads a
 job id, a status string, counts, durations, the placement and the backend
@@ -97,11 +97,12 @@ class UltraqJob(JobV1):
             log.debug("job %s: result fetched (%d outcomes)", self.job_id()[:8], len(counts))
         return self._result
 
-    def backend_metadata(self) -> dict[str, Any] | None:
+    def executor_backend_metadata(self) -> dict[str, Any] | None:
         """What the backend reported about the run of this job's batch (see
         `Executor.execute`); None until the job is DONE, or if the hypervisor
-        was created with `backend_metadata=False` (the default). Does not wait."""
-        return self._hypervisor.job(self.job_id()).backend_metadata
+        was created with `executor_backend_metadata=False` (the default).
+        Does not wait."""
+        return self._hypervisor.job(self.job_id()).executor_backend_metadata
 
     def _build_result(self, counts: dict[str, int]) -> Result:
         """Standard Qiskit Result from counts (bitstrings, bit 0 rightmost)."""

@@ -4,7 +4,8 @@ A job goes through three forms in the hypervisor:
 `Job` (validated, queued) -> scheduling decision `(Job, vms)` -> `PlacedJob`
 (circuit + physical qubits), and placed jobs run together in a `Batch`.
 The `Job` also carries its own state (status, placement, counts or error,
-backend metadata) and its timings (`time.monotonic()` seconds) for its whole life.
+executor backend metadata) and its timings (`time.monotonic()` seconds) for
+its whole life.
 
 This module holds data only: no validation, policy, mapping or execution logic.
 """
@@ -40,9 +41,9 @@ class Job:
              circuit qubit i, once placed, else None.
     counts:  its counts once DONE ({bitstring: int}, bit 0 rightmost), else None.
     error:   the cause once ERROR, else None.
-    backend_metadata: once DONE, what the backend reported about the run of
-             its batch (`Executor.last_metadata`, the same for every job of
-             the batch) if the hypervisor records it, else None.
+    executor_backend_metadata: once DONE, what the backend reported about
+             the run of its batch (`Executor.last_metadata`, the same for
+             every job of the batch) if the hypervisor records it, else None.
     submitted_at:   `time.monotonic()` when the job entered the queue.
     finished_at:    `time.monotonic()` when it became DONE or ERROR, else None.
     execution_time: seconds the backend reports for running its batch's
@@ -62,7 +63,7 @@ class Job:
     physical_qubits: list[int] | None = None
     counts: dict[str, int] | None = None
     error: Exception | None = None
-    backend_metadata: dict[str, Any] | None = None
+    executor_backend_metadata: dict[str, Any] | None = None
     finished_at: float | None = None
     execution_time: float | None = None
 
