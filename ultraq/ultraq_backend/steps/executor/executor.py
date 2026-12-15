@@ -8,7 +8,7 @@ counts are split back per job (`split_counts`).
 
 `Executor` is abstract: subclasses implement what depends on the backend,
 `make_backend`, `failure_reason` and `execution_time`: `AerExecutor`
-(`aer.py`), `IQMExecutor` (`iqm.py`).
+(`aer.py`), `IQMExecutor` (`iqm.py`), `IQMFakeExecutor` (`iqm_fake.py`).
 
 `execute` blocks until the backend returns (for IQM: queue + execution, polled
 over HTTP). The hypervisor calls it outside its lock, so `submit`/`result`
