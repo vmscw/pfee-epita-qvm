@@ -98,8 +98,9 @@ class Executor(ABC):
 
         Also sets `last_metadata` to everything the backend returned about the
         run: the Qiskit result as a dict (`result.to_dict()`, including the
-        backend's own fields, e.g. IQM `timeline` and `calibration_set_id`),
-        without the counts of the composite circuit (`data` of each experiment).
+        backend's own fields, e.g. IQM `timeline` and `calibration_set_id`, and
+        the `data` of each experiment: the counts, and the memory if the
+        backend returns it, of the whole composite circuit).
         """
         self.last_execution_time = None
         if not batch:
@@ -118,8 +119,6 @@ class Executor(ABC):
         if not result.success:
             raise RuntimeError(f"backend job {job_id} failed: {self.failure_reason(job, result)}")
         self.last_metadata = result.to_dict()
-        for experiment in self.last_metadata["results"]:
-            experiment.pop("data", None)  # the composite counts: data, not metadata
         self.last_execution_time = self.execution_time(job, result)
         per_job = split_counts(result.get_counts(), circuit)
         if log.isEnabledFor(logging.DEBUG):
