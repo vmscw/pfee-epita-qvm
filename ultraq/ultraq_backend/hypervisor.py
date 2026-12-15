@@ -19,6 +19,7 @@ reported by the backend (`Job.execution_time`, from
 
 from __future__ import annotations
 
+import copy
 import logging
 import threading
 import time
@@ -52,20 +53,20 @@ class Hypervisor:
                  `Executor` subclass in tests).
     interval:    seconds between two runs of the queue by the background
                  thread (started here, a daemon thread); must be > 0.
-    executor_backend_metadata: if True, each DONE job gets in
-                 `job.executor_backend_metadata` what the backend reported
-                 about the run of its batch (`Executor.last_metadata`); if
-                 False (default) it stays None.
+    debug:       if True, each job records where it ran and what the
+                 backend reported: `job.vms` and `job.physical_qubits` once
+                 placed, `job.executor_backend_metadata` (a deep copy of the
+                 batch's `Executor.last_metadata`, raw: its keys depend on the
+                 backend) once DONE. If False (default) they stay None.
 
     Use it as a context manager (`with Hypervisor(...) as hv:`) or call
     `stop()` when done.
 
     Attributes: `chip_layout`, `virtual_topology` (categories and VMs), `jobs`
-    ({job_id: Job}, every submitted job with its status, VMs and physical
-    qubits once placed, counts or error and timings),
+    ({job_id: Job}, every submitted job with its status, counts or error and
+    timings, plus its placement and backend metadata if `debug`),
     `queue` (the jobs still waiting, in arrival order), `history` (per
-    executed batch, the list of (job_id, VM names used)),
-    `executor_backend_metadata`.
+    executed batch, the list of (job_id, VM names used)), `debug`.
     """
 
     def __init__(
@@ -73,7 +74,7 @@ class Hypervisor:
         chip_layout: PhysicalChip | ChipLayout | str | Path,
         executor: Executor | None = None,
         interval: float = 0.5,
-        executor_backend_metadata: bool = False,
+        debug: bool = False,
     ) -> None:
         if not interval > 0:
             raise ValueError(f"interval must be > 0, got {interval!r}")
@@ -83,7 +84,7 @@ class Hypervisor:
             chip_layout = ChipLayout.from_file(chip_layout)
         self.chip_layout = chip_layout
         self.executor = executor if executor is not None else AerExecutor()
-        self.executor_backend_metadata = executor_backend_metadata
+        self.debug = debug
         self.scheduler = Scheduler(self.virtual_topology)
         self.mapper = Mapper(self.chip_layout)
         self.jobs: dict[str, Job] = {}
@@ -275,7 +276,8 @@ class Hypervisor:
                         self._finish(job, error=exc)
                     continue
                 for job, vms, placed in zip(jobs, batch.vms, batch.jobs, strict=True):
-                    job.vms, job.physical_qubits = vms, placed.physical_qubits
+                    if self.debug:
+                        job.vms, job.physical_qubits = vms, placed.physical_qubits
                     job.status = JobState.RUNNING
             log.info("batch of %d job(s): %s", len(decisions), _placements(decisions))
             start = time.monotonic()
@@ -295,8 +297,8 @@ class Hypervisor:
             with self._lock:
                 self.history.append([(job.job_id, list(vms)) for job, vms in decisions])
                 for job, job_counts in zip(jobs, counts, strict=True):
-                    if self.executor_backend_metadata:
-                        job.executor_backend_metadata = dict(self.executor.last_metadata)
+                    if self.debug:
+                        job.executor_backend_metadata = copy.deepcopy(self.executor.last_metadata)
                     job.execution_time = self.executor.last_execution_time
                     self._finish(job, counts=dict(job_counts))
 

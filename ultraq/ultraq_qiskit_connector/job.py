@@ -6,10 +6,10 @@ into a standard `qiskit.result.Result` (so `get_counts()` works as with Aer,
 and `memory=True` for the primitives). `total_time()` and `execution_time()`
 give the job durations in seconds (not part of the Result).
 
-`vms()` and `physical_qubits()` read where the hypervisor placed the job
-(None until placed); `executor_backend_metadata()` reads what the backend
-reported about the run, as recorded by the hypervisor. None of them is part
-of the Result.
+`vms()` and `physical_qubits()` read where the hypervisor placed the job,
+`executor_backend_metadata()` what the backend reported about the run; the
+hypervisor records them only when created with `debug=True` (else None).
+None of them is part of the Result.
 
 This module must not know the scheduling nor the mapping: it only reads a
 job id, a status string, counts, durations, the placement and the backend
@@ -64,12 +64,14 @@ class UltraqJob(JobV1):
 
     def vms(self) -> list[str] | None:
         """Names of the VMs the job runs on (picked by the scheduler for a
-        category job); None until the job is placed."""
+        category job); None until the job is placed, or if the hypervisor
+        runs without `debug` (the default)."""
         return self._hypervisor.job(self.job_id()).vms
 
     def physical_qubits(self) -> list[int] | None:
         """Physical qubit (chip index) of each circuit qubit: element i is
-        that of qubit i; None until the job is placed."""
+        that of qubit i; None until the job is placed, or if the hypervisor
+        runs without `debug` (the default)."""
         return self._hypervisor.job(self.job_id()).physical_qubits
     def total_time(self) -> float | None:
         """Seconds from submission to the end of the job (done or failed); None until then."""
@@ -100,8 +102,7 @@ class UltraqJob(JobV1):
     def executor_backend_metadata(self) -> dict[str, Any] | None:
         """What the backend reported about the run of this job's batch (see
         `Executor.execute`); None until the job is DONE, or if the hypervisor
-        was created with `executor_backend_metadata=False` (the default).
-        Does not wait."""
+        runs without `debug` (the default). Does not wait."""
         return self._hypervisor.job(self.job_id()).executor_backend_metadata
 
     def _build_result(self, counts: dict[str, int]) -> Result:

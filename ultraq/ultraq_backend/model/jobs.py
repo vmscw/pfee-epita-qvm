@@ -35,15 +35,17 @@ class Job:
     request: {"category": name} or {"vms": [vm names]}; circuit qubit i is node
              i of the request's graph (category graph or fused graph).
     status:  where the job is in its life cycle.
-    vms:     the VM names it runs on, once placed (by the scheduler for a
-             category job), else None.
+    vms:     the VM names it runs on (picked by the scheduler for a category
+             job), once placed and only if the hypervisor runs with `debug`,
+             else None.
     physical_qubits: physical_qubits[i] is the physical qubit (chip index) of
-             circuit qubit i, once placed, else None.
+             circuit qubit i, once placed and only with `debug`, else None.
     counts:  its counts once DONE ({bitstring: int}, bit 0 rightmost), else None.
     error:   the cause once ERROR, else None.
-    executor_backend_metadata: once DONE, what the backend reported about
-             the run of its batch (`Executor.last_metadata`, the same for
-             every job of the batch) if the hypervisor records it, else None.
+    executor_backend_metadata: once DONE and only with `debug`, what the
+             backend reported about the run of its batch
+             (a deep copy of `Executor.last_metadata`: same content for every
+             job of the batch, keys depending on the backend), else None.
     submitted_at:   `time.monotonic()` when the job entered the queue.
     finished_at:    `time.monotonic()` when it became DONE or ERROR, else None.
     execution_time: seconds the backend reports for running its batch's
