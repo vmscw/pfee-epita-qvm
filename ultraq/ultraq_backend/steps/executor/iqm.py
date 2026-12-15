@@ -4,15 +4,14 @@
 physical qubits chosen by ultraq (the IQM server only checks it against the
 chip's DQA). The chip (`ultraq_backend.model.chips.iqm`) describes the
 hardware; this module only connects to it to run circuits.
-
-iqm-client is imported only inside `IQMExecutor.make_backend`, so importing
-ultraq (e.g. for an Aer run) does not pay for loading it.
 """
 
 from __future__ import annotations
 
 import logging
 from typing import Any
+
+from iqm.qiskit_iqm import IQMProvider
 
 from ultraq_backend.env import from_env
 from ultraq_backend.model.chips import IQMEmerald, IQMGarnet, PhysicalChip
@@ -47,8 +46,6 @@ class IQMExecutor(Executor):
         super().__init__(run_options, result_options)
 
     def make_backend(self) -> Any:
-        from iqm.qiskit_iqm import IQMProvider
-
         chip = self.chip
         if chip.calibration_set_id is None:
             raise ValueError(f"chip {chip.id!r} has no calibration_set_id")
