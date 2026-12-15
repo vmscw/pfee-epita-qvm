@@ -18,3 +18,11 @@ class AerExecutor(Executor):
 
     def make_backend(self) -> Any:
         return AerSimulator()
+
+    def failure_reason(self, job: Any, result: Any) -> str:
+        """The result status (Aer gives no other error message)."""
+        return str(result.status)
+
+    def execution_time(self, job: Any, result: Any) -> float | None:
+        """`result.time_taken`: the time Aer took to run the composite circuit."""
+        return float(result.time_taken)

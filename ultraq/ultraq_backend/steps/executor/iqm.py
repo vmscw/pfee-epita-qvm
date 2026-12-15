@@ -29,7 +29,8 @@ class IQMExecutor(Executor):
     `IQM_URL` (env or `.env`), never an argument. The run token is always `IQM_TOKEN`: iqm-client
     reads it from the environment itself (it refuses a `token` argument when
     that variable is set), we only load `.env` and check it is there.
-    run_options / result_options: see `Executor`.
+    run_options / result_options: see `Executor`. `execution_time` comes from
+    the IQM job timeline (`execution_started` -> `execution_ended`).
 
     `chip`: the chip this executor runs on.
     Raises ValueError if the chip has no calibration set or if backend qubit
@@ -62,7 +63,18 @@ class IQMExecutor(Executor):
 
     def failure_reason(self, job: Any, result: Any) -> str:
         """The IQM server's error message, else the result status."""
-        return job.error_message() or super().failure_reason(job, result)
+        return job.error_message() or str(result.status)
+
+    def execution_time(self, job: Any, result: Any) -> float | None:
+        """Seconds from `execution_started` to `execution_ended` in the IQM job
+        timeline (`result.timeline`, first entry of each status): the run on the
+        instruments, without queue nor compilation. None if either is missing."""
+        timestamps = {}
+        for entry in getattr(result, "timeline", None) or []:
+            timestamps.setdefault(entry.status, entry.timestamp)
+        if "execution_started" not in timestamps or "execution_ended" not in timestamps:
+            return None
+        return (timestamps["execution_ended"] - timestamps["execution_started"]).total_seconds()
 
 
 def check_qubit_order(backend: Any, chip: PhysicalChip) -> None:
