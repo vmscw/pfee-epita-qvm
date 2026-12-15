@@ -6,8 +6,12 @@ into a standard `qiskit.result.Result` (so `get_counts()` works as with Aer,
 and `memory=True` for the primitives). `total_time()` and `execution_time()`
 give the job durations in seconds (not part of the Result).
 
-This module must not know the scheduling, the VMs used or any physical
-qubit: it only sees a job id, a status string, counts and durations.
+`vms()` and `physical_qubits()` read where the hypervisor placed the job
+(None until placed); they are not part of the Result.
+
+This module must not know the scheduling nor the mapping: it only reads a
+job id, a status string, counts, durations and the placement the hypervisor
+recorded.
 Result fetches are logged at DEBUG.
 """
 
@@ -56,6 +60,15 @@ class UltraqJob(JobV1):
         """Current status of the job, as a `qiskit.providers.JobStatus`."""
         return JobStatus[self._hypervisor.status(self.job_id())]  # JobState names = JobStatus names
 
+    def vms(self) -> list[str] | None:
+        """Names of the VMs the job runs on (picked by the scheduler for a
+        category job); None until the job is placed."""
+        return self._hypervisor.job(self.job_id()).vms
+
+    def physical_qubits(self) -> list[int] | None:
+        """Physical qubit (chip index) of each circuit qubit: element i is
+        that of qubit i; None until the job is placed."""
+        return self._hypervisor.job(self.job_id()).physical_qubits
     def total_time(self) -> float | None:
         """Seconds from submission to the end of the job (done or failed); None until then."""
         return self._hypervisor.job(self.job_id()).total_time
