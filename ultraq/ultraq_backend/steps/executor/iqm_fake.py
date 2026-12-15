@@ -9,14 +9,14 @@ to test the scheduler before running on the real chip (`IQMExecutor`).
 The noise is the fake backend's own built-in error profile (T1, T2, gate and
 readout errors shipped with iqm-client), not the calibration snapshot of the
 chip. iqm-client 36 has no fake Emerald.
-
-iqm-client is imported only inside `IQMFakeExecutor.make_backend`.
 """
 
 from __future__ import annotations
 
 import logging
 from typing import Any
+
+from iqm.qiskit_iqm.fake_backends.fake_garnet import IQMFakeGarnet
 
 from ultraq_backend.model.chips import IQMGarnet
 from ultraq_backend.steps.executor.executor import Executor
@@ -47,12 +47,9 @@ class IQMFakeExecutor(Executor):
         super().__init__(run_options, result_options)
 
     def make_backend(self) -> Any:
-        from iqm.qiskit_iqm.fake_backends.fake_garnet import IQMFakeGarnet
-
-        chip = self.chip
-        if not isinstance(chip, IQMGarnet):
-            raise ValueError(f"no IQM fake backend for chip {chip.id!r} (only garnet)")
+        if not isinstance(self.chip, IQMGarnet):
+            raise ValueError(f"no IQM fake backend for chip {self.chip.id!r} (only garnet)")
         backend = IQMFakeGarnet()
-        check_qubit_order(backend, chip)
+        check_qubit_order(backend, self.chip)
         log.info("IQM fake backend created: %s, %d qubits", backend.name, backend.num_qubits)
         return backend
