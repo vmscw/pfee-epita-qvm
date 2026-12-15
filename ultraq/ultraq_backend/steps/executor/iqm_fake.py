@@ -53,3 +53,13 @@ class IQMFakeExecutor(Executor):
         check_qubit_order(backend, self.chip)
         log.info("IQM fake backend created: %s, %d qubits", backend.name, backend.num_qubits)
         return backend
+
+    def failure_reason(self, job: Any, result: Any) -> str:
+        """The result status (the fake backend runs on Aer, which gives no other
+        error message)."""
+        return str(result.status)
+
+    def execution_time(self, job: Any, result: Any) -> float | None:
+        """`result.time_taken`: the time the noisy Aer simulation took to run
+        the composite circuit (not a hardware time)."""
+        return float(result.time_taken)
