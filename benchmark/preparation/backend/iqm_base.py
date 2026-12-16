@@ -1,11 +1,11 @@
 from abc import ABC
 
-from iqm.qiskit_iqm import IQMBackend, IQMJob, IQMProvider
+from iqm.qiskit_iqm import IQMProvider
 from iqm.qiskit_iqm.iqm_backend import IQMBackendBase
 from qiskit import transpile
 from qiskit.providers import JobV1
 
-from benchmark.config import invoke_config, invoke_auth_config
+from benchmark.config import invoke_auth_config, invoke_config
 from benchmark.utils import qasm2_to_qiskit
 
 

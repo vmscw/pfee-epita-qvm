@@ -3,7 +3,7 @@ from abc import ABC
 from qiskit_scaleway import ScalewayProvider
 from qiskit_scaleway.backends import BaseBackend, BaseJob
 
-from benchmark.config import invoke_config, invoke_auth_config
+from benchmark.config import invoke_auth_config, invoke_config
 from benchmark.utils import qasm2_to_qiskit
 
 

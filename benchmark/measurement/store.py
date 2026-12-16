@@ -11,7 +11,7 @@ from benchmark.measurement.globals import (
     counts_per_circuits,
     runtime_results,
 )
-from benchmark.preparation import Scheduler, Backend
+from benchmark.preparation import Backend, Scheduler
 
 CIRCUITS_SCHEMA = pl.Schema(
     {

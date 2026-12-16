@@ -1,8 +1,5 @@
 from typing import Any
 
-import polars as pl
-
-
 type Record = dict[str, Any]
 type BenchmarkDatabase = list[Record]
 

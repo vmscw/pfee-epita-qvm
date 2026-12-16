@@ -1,7 +1,5 @@
-from collections import Counter
-
-from benchmark.preparation.cases import Case
 from benchmark.preparation.backend import Backend
+from benchmark.preparation.cases import Case
 
 
 class HyperQJob:

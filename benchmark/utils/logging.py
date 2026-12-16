@@ -9,6 +9,7 @@ class ColoredFormatter(logging.Formatter):
     bash-compatible colors to each output line depending on the log's log
     level.
     """
+
     COLORS = {
         logging.DEBUG: "\033[32m",
         logging.INFO: "\033[36m",
@@ -27,13 +28,13 @@ class ColoredFormatter(logging.Formatter):
 def build_color_handler(*args, **kwargs) -> logging.StreamHandler:
     """Define a logger handler for colored formatting over stderr.
 
-    Args:
-        kwargs (Any): kwargs to pass onto the colored formatter
-                      logging.Formatter constructor. this includes usual
-                      logging values such as `fmt` and `datefmt`
-a
-    Returns:
-        logging.StreamHandler: A stream handler
+        Args:
+            kwargs (Any): kwargs to pass onto the colored formatter
+                          logging.Formatter constructor. this includes usual
+                          logging values such as `fmt` and `datefmt`
+    a
+        Returns:
+            logging.StreamHandler: A stream handler
     """
     handler = logging.StreamHandler(sys.stderr)
     formatter = ColoredFormatter(*args, **kwargs)

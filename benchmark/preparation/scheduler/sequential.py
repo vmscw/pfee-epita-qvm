@@ -1,17 +1,15 @@
-from collections import Counter
-from collections.abc import Callable, Iterable, Sequence
-from typing import TypeVar
 import warnings
+from collections import Counter
+from collections.abc import Callable, Iterable
+from typing import TypeVar
 
 from iqm.qiskit_iqm import IQMJob
 from iqm.station_control.interface.models.jobs import TimelineEntry
 from qiskit import QuantumCircuit
 from qiskit.providers import JobV1
 
-from benchmark.preparation.cases import Case
 from benchmark.preparation.backend import Backend
-from benchmark.utils import qasm2_to_qiskit
-
+from benchmark.preparation.cases import Case
 
 T = TypeVar("T")
 

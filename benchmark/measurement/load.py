@@ -1,9 +1,7 @@
-from collections.abc import Sequence
 import warnings
+from collections.abc import Sequence
 
 from qiskit.providers.exceptions import JobError
-
-from benchmark.preparation import Job
 
 from benchmark.measurement.globals import (
     Record,
@@ -11,6 +9,7 @@ from benchmark.measurement.globals import (
     counts_per_circuits,
     runtime_results,
 )
+from benchmark.preparation import Job
 
 
 def _load_record(target: str, record: Record) -> None:

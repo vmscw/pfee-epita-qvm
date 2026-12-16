@@ -9,7 +9,7 @@ build/
 .venv/
 
 # ultraq: IQM calibration cache (regenerable)
-ultraq/calibration_data/
+/calibration_data/
 
 # Python / tool caches
 __pycache__/

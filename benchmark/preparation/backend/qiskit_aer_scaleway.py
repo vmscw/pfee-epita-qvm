@@ -38,5 +38,4 @@ class QiskitAerScaleway(ScalewayProvided):
         return super().run(circuit)
 
 
-
 __all__ = ["QiskitAerScaleway"]

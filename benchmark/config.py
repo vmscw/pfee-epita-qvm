@@ -52,7 +52,7 @@ class AuthConfig(BaseSettings):
     """Scaleway project ID. Only accessed when using a Scaleway backend."""
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def invoke_config() -> Config:
     """Return the configuration of the benchmark runtime.
 
@@ -64,7 +64,7 @@ def invoke_config() -> Config:
     return Config()
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def invoke_auth_config() -> AuthConfig:
     """Return authentication credentials.
 
@@ -79,6 +79,6 @@ def invoke_auth_config() -> AuthConfig:
 __all__ = [
     "AuthConfig",
     "Config",
-    "invoke_config",
     "invoke_auth_config",
+    "invoke_config",
 ]

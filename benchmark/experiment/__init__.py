@@ -1,5 +1,5 @@
 from collections import defaultdict
-from collections.abc import Sequence, Iterable
+from collections.abc import Iterable, Sequence
 
 from benchmark.preparation import Backend, Case, Job, Scheduler
 

@@ -5,7 +5,9 @@ from qiskit import QuantumCircuit
 
 
 class Case:
-    def __init__(self, name: str, path: Path, source: str, circuit: QuantumCircuit | None = None):
+    def __init__(
+        self, name: str, path: Path, source: str, circuit: QuantumCircuit | None = None
+    ):
         self.name: str = name
         self.path: Path = path
         self.source: str = source
@@ -13,8 +15,8 @@ class Case:
 
 
 from benchmark.preparation.cases.qasmbench import (
-    qasmbench_small,
     qasmbench_medium,
+    qasmbench_small,
 )
 
 

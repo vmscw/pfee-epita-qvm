@@ -1,10 +1,9 @@
-from argparse import ArgumentParser
 import json
+from argparse import ArgumentParser
 from pathlib import Path
 from typing import Any
 
 import polars as pl
-
 
 FIDELITY_SCHEMA = pl.Schema(
     {
@@ -66,7 +65,7 @@ def normalize(counts: dict[Any, int]) -> dict[Any, float]:
 
 
 def l1_score(actual: dict[Any, float], expected: dict[Any, float]) -> float:
-    """Returns the L1 score between two probability distributions.
+    r"""Returns the L1 score between two probability distributions.
 
     The L1 score is defined as:
     $ \sum_{event \in EV} {avg(expected_{event} - actual_{event})} $, $ EV $
@@ -89,7 +88,7 @@ def l1_score(actual: dict[Any, float], expected: dict[Any, float]) -> float:
     """
     outcomes = expected.keys() | actual.keys()
     return sum(
-        (abs(expected.get(state, 0.0) - actual.get(state, 0.0)) for state in outcomes)
+        abs(expected.get(state, 0.0) - actual.get(state, 0.0)) for state in outcomes
     )
 
 

@@ -3,10 +3,7 @@ import warnings
 import qiskit.qasm2
 from qiskit import QuantumCircuit
 
-
-CONVERSION_FAILURE_WARNING_FORMAT = (
-    "Circuit is invalid. Consider fixing it or removing it from the benchmark. Reason: {}"
-)
+CONVERSION_FAILURE_WARNING_FORMAT = "Circuit is invalid. Consider fixing it or removing it from the benchmark. Reason: {}"
 
 
 def qasm2_to_qiskit(circuit: str) -> QuantumCircuit | None:

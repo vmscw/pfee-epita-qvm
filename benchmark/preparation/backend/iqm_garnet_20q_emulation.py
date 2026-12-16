@@ -1,13 +1,11 @@
 import warnings
 
-from iqm.qiskit_iqm import IQMFakeGarnet
-from qiskit import transpile
+from iqm.qiskit_iqm.fake_backends.fake_garnet import IQMFakeGarnet
 from qiskit.providers.job import JobV1
 
 from benchmark.config import invoke_config
-from benchmark.utils import qasm2_to_qiskit
-
 from benchmark.preparation.backend.iqm_base import IQMProvided
+from benchmark.utils import qasm2_to_qiskit
 
 
 class IQMGarnet20qEmulation(IQMProvided):

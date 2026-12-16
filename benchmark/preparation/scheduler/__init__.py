@@ -54,6 +54,7 @@ class Scheduler(Protocol):
     Args:
         backend (Backend): a quantum backend to use to process the circuits
     """
+
     name: str
     """Name of the scheduler."""
 
@@ -70,7 +71,7 @@ class Scheduler(Protocol):
         """
 
 
-SCHEDULER_NAMES: dict[str, Type[Scheduler]] = {
+SCHEDULER_NAMES: dict[str, type[Scheduler]] = {
     "HyperQ": HyperQ,
     "Sequential": Sequential,
     "hyperq": HyperQ,
@@ -93,7 +94,7 @@ def get_scheduler(name: str, *, backend: Backend) -> Scheduler:
         ValueError: if the specified name doesn't correspond to any actual
                     scheduler
     """
-    scheduler_type: Type[Scheduler] | None = SCHEDULER_NAMES.get(name, None)
+    scheduler_type: type[Scheduler] | None = SCHEDULER_NAMES.get(name, None)
 
     if scheduler_type is None:
         raise ValueError(f"{name} doesn't refer to any scheduler type")

@@ -1,8 +1,5 @@
 from collections.abc import Generator, Iterable
-import itertools
 from pathlib import Path
-import random
-import warnings
 
 from benchmark.preparation.cases import Case
 from benchmark.utils import qasm2_to_qiskit
@@ -114,6 +111,6 @@ def qasmbench_medium() -> Generator[Case, None, None]:
 
 
 __all__ = [
-    "qasmbench_small",
     "qasmbench_medium",
+    "qasmbench_small",
 ]

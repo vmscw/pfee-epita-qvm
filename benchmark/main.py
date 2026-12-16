@@ -1,24 +1,21 @@
-from collections.abc import Iterable, Generator
-from datetime import datetime
 import logging
-from os import PathLike
-from pathlib import Path
 import random
-import warnings
+from collections.abc import Generator, Iterable
+from datetime import datetime
+from pathlib import Path
 
 from benchmark.config import invoke_config
-from benchmark.experiment import run, gather
+from benchmark.experiment import gather, run
 from benchmark.measurement import measure, save_measurements, save_metadata
 from benchmark.preparation import (
-    get_cases,
-    get_backend,
-    get_scheduler,
-    Scheduler,
     Case,
     Job,
+    Scheduler,
+    get_backend,
+    get_cases,
+    get_scheduler,
 )
 from benchmark.utils import build_color_handler
-
 
 LOADING_BENCHMARK = "Loadng benchmark {} with args: scheduler: {}, backend: {}"
 STARTING_BENCHMARK = "Starting benchmark {}."
@@ -102,7 +99,7 @@ def run_benchmark() -> Path:
     if name is None:
         now = datetime.now()
         timestamp = now.strftime("%Y%m%d-%H%M%S")
-        name = "{}-{}-{}".format(CONFIG.scheduler, CONFIG.backend, timestamp)
+        name = f"{CONFIG.scheduler}-{CONFIG.backend}-{timestamp}"
 
     logger.debug(LOADING_BENCHMARK.format(name, CONFIG.scheduler, CONFIG.backend))
 

@@ -6,6 +6,7 @@ from qiskit.providers import JobV1
 
 class Backend(Protocol):
     """Interface of an arbitrary quantum processing backend."""
+
     name: str
     """Name of the backend."""
     num_qubits: int
@@ -25,17 +26,16 @@ class Backend(Protocol):
         """
 
 
+from benchmark.preparation.backend.iqm_emerald_54q import IQMEmerald54q
 from benchmark.preparation.backend.iqm_garnet_20q import IQMGarnet20q
 from benchmark.preparation.backend.iqm_garnet_20q_emulation import (
     IQMGarnet20qEmulation,
 )
-from benchmark.preparation.backend.iqm_emerald_54q import IQMEmerald54q
-from benchmark.preparation.backend.scaleway_base import ScalewayProvided
 from benchmark.preparation.backend.qiskit_aer import QiskitAer
 from benchmark.preparation.backend.qiskit_aer_scaleway import QiskitAerScaleway
+from benchmark.preparation.backend.scaleway_base import ScalewayProvided
 
-
-BACKEND_NAMES: dict[str, Type[Backend]] = {
+BACKEND_NAMES: dict[str, type[Backend]] = {
     "IQMGarnet20q": IQMGarnet20q,
     "IQMGarnet20qEmulation": IQMGarnet20qEmulation,
     "IQMEmerald54q": IQMEmerald54q,
@@ -75,9 +75,9 @@ def get_backend(name: str) -> Backend:
 
 __all__ = [
     "Backend",
+    "IQMEmerald54q",
     "IQMGarnet20q",
     "IQMGarnet20qEmulation",
-    "IQMEmerald54q",
     "QiskitAer",
     "ScalewayProvided",
     "get_backend",
