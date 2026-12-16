@@ -38,6 +38,8 @@ class Executor(ABC):
 
     `job_ids`: id of the backend job of each executed batch, in order (to get a
     remote job back after a crash, e.g. `backend.retrieve_job(job_id)`).
+    `last_metadata`: what the backend reported about the last successful run
+    (see `execute`), None before the first one.
     `last_execution_time`: execution time reported by the backend for the last
     `execute` (`execution_time`), None if it gave none or the run failed.
     """
@@ -51,6 +53,7 @@ class Executor(ABC):
         self.run_options = dict(run_options or {})
         self.result_options = dict(result_options or {})
         self.job_ids: list[str] = []
+        self.last_metadata: dict[str, Any] | None = None
         self.last_execution_time: float | None = None
 
     @abstractmethod
@@ -92,6 +95,12 @@ class Executor(ABC):
         reads as all zeros. Returns [] for an empty batch; raises RuntimeError
         if the backend reports a failed result. Sets `last_execution_time`
         (None unless the run succeeded).
+
+        Also sets `last_metadata` to everything the backend returned about the
+        run: the Qiskit result as a dict (`result.to_dict()`, including the
+        backend's own fields, e.g. IQM `timeline` and `calibration_set_id`, and
+        the `data` of each experiment: the counts, and the memory if the
+        backend returns it, of the whole composite circuit).
         """
         self.last_execution_time = None
         if not batch:
@@ -109,6 +118,7 @@ class Executor(ABC):
         log.debug("backend job %s done in %.2f s", job_id, time.monotonic() - start)
         if not result.success:
             raise RuntimeError(f"backend job {job_id} failed: {self.failure_reason(job, result)}")
+        self.last_metadata = result.to_dict()
         self.last_execution_time = self.execution_time(job, result)
         per_job = split_counts(result.get_counts(), circuit)
         if log.isEnabledFor(logging.DEBUG):

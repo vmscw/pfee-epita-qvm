@@ -3,8 +3,9 @@
 A job goes through three forms in the hypervisor:
 `Job` (validated, queued) -> scheduling decision `(Job, vms)` -> `PlacedJob`
 (circuit + physical qubits), and placed jobs run together in a `Batch`.
-The `Job` also carries its own state (status, placement, counts or error) and its
-timings (`time.monotonic()` seconds) for its whole life.
+The `Job` also carries its own state (status, placement, counts or error,
+executor backend metadata) and its timings (`time.monotonic()` seconds) for
+its whole life.
 
 This module holds data only: no validation, policy, mapping or execution logic.
 """
@@ -34,12 +35,17 @@ class Job:
     request: {"category": name} or {"vms": [vm names]}; circuit qubit i is node
              i of the request's graph (category graph or fused graph).
     status:  where the job is in its life cycle.
-    vms:     the VM names it runs on, once placed (by the scheduler for a
-             category job), else None.
+    vms:     the VM names it runs on (picked by the scheduler for a category
+             job), once placed and only if the hypervisor runs with `debug`,
+             else None.
     physical_qubits: physical_qubits[i] is the physical qubit (chip index) of
-             circuit qubit i, once placed, else None.
+             circuit qubit i, once placed and only with `debug`, else None.
     counts:  its counts once DONE ({bitstring: int}, bit 0 rightmost), else None.
     error:   the cause once ERROR, else None.
+    executor_backend_metadata: once DONE and only with `debug`, what the
+             backend reported about the run of its batch
+             (a deep copy of `Executor.last_metadata`: same content for every
+             job of the batch, keys depending on the backend), else None.
     submitted_at:   `time.monotonic()` when the job entered the queue.
     finished_at:    `time.monotonic()` when it became DONE or ERROR, else None.
     execution_time: seconds the backend reports for running its batch's
@@ -59,6 +65,7 @@ class Job:
     physical_qubits: list[int] | None = None
     counts: dict[str, int] | None = None
     error: Exception | None = None
+    executor_backend_metadata: dict[str, Any] | None = None
     finished_at: float | None = None
     execution_time: float | None = None
 
