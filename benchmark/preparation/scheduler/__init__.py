@@ -1,12 +1,11 @@
 from collections import Counter
-from collections.abc import Sequence
-from typing import Protocol, Type
+from typing import Protocol
 
 from qiskit import QuantumCircuit
 
 from benchmark.preparation import Backend, Case
-from benchmark.preparation.scheduler.hyperq import HyperQ
 from benchmark.preparation.scheduler.sequential import Sequential
+from benchmark.preparation.scheduler.ultraq import UltraQ
 
 
 class Job(Protocol):
@@ -16,8 +15,6 @@ class Job(Protocol):
     """The name of the circuit handled by the job."""
     circuit: QuantumCircuit
     """The circuit handled by the job"""
-    qvm: list[int]
-    """Qubit regions associated with the circuit handled by the job."""
 
     def composite_id(self) -> str:
         """Return the identifier of the composite job in the backend engine.
@@ -27,6 +24,13 @@ class Job(Protocol):
 
         Returns:
             str: An identifier.
+        """
+
+    def qvm(self) -> list[int]:
+        """Qubit regions associated with the circuit handled by the job.
+
+        Returns:
+            list[int]: The list of qubit ids used to run the circuit.
         """
 
     def result(self) -> Counter:
@@ -72,10 +76,10 @@ class Scheduler(Protocol):
 
 
 SCHEDULER_NAMES: dict[str, type[Scheduler]] = {
-    "HyperQ": HyperQ,
+    "UltraQ": UltraQ,
     "Sequential": Sequential,
-    "hyperq": HyperQ,
-    "hyper_q": HyperQ,
+    "ultraq": UltraQ,
+    "ultra_q": UltraQ,
     "sequential": Sequential,
 }
 

@@ -69,7 +69,7 @@ def measure(id: str, jobs: Sequence[Job], *, total_qubits: int) -> bool:
 
     try:
         duration = jobs[0].duration()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         warnings.warn(
             f"Failed to retrieve job duration for job {id} containing circuits: "
             f"{[job.name for job in jobs]}. Reason: {e}"
@@ -128,4 +128,4 @@ def measure(id: str, jobs: Sequence[Job], *, total_qubits: int) -> bool:
     return True
 
 
-__all__ = ["load_record"]
+__all__ = ["measure"]

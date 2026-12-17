@@ -1,5 +1,4 @@
-from collections import Counter
-from typing import Protocol, Type
+from typing import Protocol
 
 from qiskit.providers import JobV1
 

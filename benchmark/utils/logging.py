@@ -1,5 +1,6 @@
 import logging
 import sys
+from typing import ClassVar
 
 
 class ColoredFormatter(logging.Formatter):
@@ -10,14 +11,14 @@ class ColoredFormatter(logging.Formatter):
     level.
     """
 
-    COLORS = {
+    COLORS: ClassVar[dict[int, str]] = {
         logging.DEBUG: "\033[32m",
         logging.INFO: "\033[36m",
         logging.WARNING: "\033[33m",
         logging.ERROR: "\033[31m",
         logging.CRITICAL: "\033[1;41m",
     }
-    RESET = "\033[0m"
+    RESET: ClassVar[str] = "\033[0m"
 
     def format(self, record: logging.LogRecord):
         message = super().format(record)
@@ -43,6 +44,6 @@ def build_color_handler(*args, **kwargs) -> logging.StreamHandler:
 
 
 __all__ = [
-    "LogFormatter",
+    "ColoredFormatter",
     "build_color_handler",
 ]

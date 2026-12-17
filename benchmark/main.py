@@ -72,7 +72,7 @@ def start_benchmark(
 
         try:
             job = run(scheduler, case)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.error(
                 f"Failed to run benchmark case {e} due to an unexpected error."
                 f"\nType: {type(e)}. Reason: {e}"
@@ -136,8 +136,8 @@ if __name__ == "__main__":
 
 
 __all__ = [
-    "define_parser",
-    "load_config",
     "main",
     "run_benchmark",
+    "setup_benchmark",
+    "start_benchmark",
 ]

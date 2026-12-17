@@ -14,7 +14,7 @@ from benchmark.preparation.cases import Case
 T = TypeVar("T")
 
 
-def _extract(iterable: Iterable[T], where: Callable[[T], bool]) -> T | None:
+def _extract[T](iterable: Iterable[T], where: Callable[[T], bool]) -> T | None:
     """Return the first element from a iterable object that matches a predicate.
 
     Return None if the iterable is empty or no element in the iterable matches
@@ -74,10 +74,12 @@ class SequentialJob:
         self._job: JobV1 = job
         self.name: str = case.name
         self.circuit: QuantumCircuit = case.circuit
-        self.qvm: list[int] = list(range(self.circuit.num_qubits))
 
     def composite_id(self) -> str:
         return self._job.job_id()
+
+    def qvm(self) -> list[int]:
+        return list(range(self.circuit.num_qubits))
 
     def result(self) -> Counter:
         result = self._job.result()

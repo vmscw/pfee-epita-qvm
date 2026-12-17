@@ -48,7 +48,7 @@ class IQMFakeExecutor(Executor):
 
     def make_backend(self) -> Any:
         if not isinstance(self.chip, IQMGarnet):
-            raise ValueError(
+            raise ValueError(  # noqa: TRY004
                 f"no IQM fake backend for chip {self.chip.id!r} (only garnet)"
             )
         backend = IQMFakeGarnet()

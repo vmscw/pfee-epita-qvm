@@ -1,7 +1,7 @@
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 
-from benchmark.preparation import Backend, Case, Job, Scheduler
+from benchmark.preparation import Case, Job, Scheduler
 
 
 def run(scheduler: Scheduler, case: Case) -> Job | None:
