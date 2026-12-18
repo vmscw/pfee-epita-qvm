@@ -1,0 +1,9 @@
+include = [
+    "src/**/*.py",
+    "benchmark/**/*.py",
+    "examples/**/*.py",
+    "scripts/**/*.py",
+]
+
+[lint]
+extend-select = ["I"]

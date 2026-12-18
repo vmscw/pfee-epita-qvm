@@ -1,3 +1,6 @@
+# uv
+.python-version
+
 # Build
 build/
 .env
@@ -6,9 +9,15 @@ build/
 .venv/
 
 # ultraq: IQM calibration cache (regenerable)
-ultraq/calibration_data/
+/calibration_data/
 
 # Python / tool caches
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Artefacts
+artefacts/
+
+# Scratch files
+*scratch*
