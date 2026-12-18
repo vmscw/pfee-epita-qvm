@@ -1,3 +1,4 @@
+import warnings
 from collections import Counter
 from pathlib import Path
 from typing import TypeVar
@@ -5,6 +6,7 @@ from typing import TypeVar
 import qiskit.qasm2
 from qiskit import QuantumCircuit, transpile
 from qiskit.providers.backend import BackendV2
+from qiskit.providers.exceptions import JobError
 
 import ultraq_backend
 from benchmark.config import invoke_config
@@ -88,11 +90,24 @@ class UltraQJob:
         self.name: str = name
         self.circuit: QuantumCircuit = circuit
 
-    def composite_id(self) -> str:
-        self._job.result()
+    def composite_id(self) -> str | None:
+        try:
+            self._job.result()
+        except JobError:
+            return None
+
         metadata = self._job.executor_backend_metadata()
-        assert metadata is not None and "job_id" in metadata
-        return metadata["job_id"]
+
+        if metadata is None:
+            warnings.warn(f"job for circuit {self.name} didn't have metadata ?")
+            return None
+
+        job_id = metadata.get("job_id", None)
+
+        if job_id is None:
+            warnings.warn(f"job for circuit {self.name} had metadata but no job id")
+
+        return job_id
 
     def qvm(self) -> list[int]:
         self._job.result()
@@ -155,7 +170,10 @@ class UltraQ:
         self._num_shots = config.num_shots
         self._seed = config.seed
         self._hypervisor = Hypervisor(
-            chip, executor=self._executor, interval=5, debug=True
+            chip,
+            executor=self._executor,
+            interval=5,
+            debug=True,
         )
         self._provider = UltraqProvider(self._hypervisor)
 
@@ -164,7 +182,10 @@ class UltraQ:
         backend = _resolve_qvm(self._provider, circuit.num_qubits)
 
         if backend is None:
-            raise RuntimeError(f"Could not find a suitable VM for circuit {case.name}")
+            warnings.warn(
+                f"Could not find a suitable VM for circuit {case.name}. Skipping"
+            )
+            return None
 
         transpiled = transpile(circuit, backend, seed_transpiler=self._seed)
         job = backend.run(transpiled, shots=self._num_shots)

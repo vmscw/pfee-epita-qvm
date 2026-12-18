@@ -16,7 +16,7 @@ class Job(Protocol):
     circuit: QuantumCircuit
     """The circuit handled by the job"""
 
-    def composite_id(self) -> str:
+    def composite_id(self) -> str | None:
         """Return the identifier of the composite job in the backend engine.
 
         If the scheduler can gather circuits, this will return the id of the

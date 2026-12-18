@@ -33,7 +33,12 @@ def gather(raw_jobs: Iterable[Job]) -> dict[str, list[Job]]:
     jobs = defaultdict(list)
 
     for job in raw_jobs:
-        jobs[job.composite_id()].append(job)
+        job_id = job.composite_id()
+
+        if job_id is None:
+            continue
+
+        jobs[job_id].append(job)
 
     return dict(jobs)
 

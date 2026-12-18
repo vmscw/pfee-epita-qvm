@@ -75,7 +75,7 @@ class SequentialJob:
         self.name: str = case.name
         self.circuit: QuantumCircuit = case.circuit
 
-    def composite_id(self) -> str:
+    def composite_id(self) -> str | None:
         return self._job.job_id()
 
     def qvm(self) -> list[int]:

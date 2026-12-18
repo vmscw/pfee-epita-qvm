@@ -74,8 +74,8 @@ def start_benchmark(
             job = run(scheduler, case)
         except Exception as e:  # noqa: BLE001
             logger.error(
-                f"Failed to run benchmark case {e} due to an unexpected error."
-                f"\nType: {type(e)}. Reason: {e}"
+                f"Failed to run benchmark case {name} due to an unexpected "
+                f"error.\nType: {type(e)}. Reason: {e}"
             )
             continue
 
@@ -109,10 +109,11 @@ def run_benchmark() -> Path:
 
     logger.debug(STARTING_BENCHMARK.format(name))
 
-    benchmark = start_benchmark(scheduler, cases)
+    benchmark = tuple(start_benchmark(scheduler, cases))
     raw_jobs = gather(benchmark)
 
-    logger.info(MEASURING_CASES.format(len(raw_jobs)))
+    total_jobs = sum(len(jobs) for jobs in raw_jobs.values())
+    logger.info(MEASURING_CASES.format(total_jobs))
 
     for id, jobs in raw_jobs.items():
         measure(id, jobs, total_qubits=backend.num_qubits)
