@@ -12,6 +12,7 @@ from benchmark.measurement.globals import (
     runtime_results,
 )
 from benchmark.preparation import Backend, Scheduler
+from benchmark.utils import git_commit_hash
 
 CIRCUITS_SCHEMA = pl.Schema(
     {
@@ -92,6 +93,7 @@ def save_metadata(name: str, scheduler: Scheduler, backend: Backend) -> Path:
     metadata = {
         "benchmark_name": name,
         "backend": backend.name,
+        "commit": git_commit_hash(),
         "num_qubits": backend.num_qubits,
         "num_shots": config.num_shots,
         "scheduler": scheduler.name,
