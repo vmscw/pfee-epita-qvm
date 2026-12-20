@@ -4,6 +4,8 @@ from collections.abc import Generator, Iterable
 from datetime import datetime
 from pathlib import Path
 
+from tqdm import tqdm
+
 from benchmark.config import invoke_config
 from benchmark.experiment import gather, run
 from benchmark.measurement import measure, save_measurements, save_metadata
@@ -21,6 +23,7 @@ LOADING_BENCHMARK = "Loadng benchmark {} with args: scheduler: {}, backend: {}"
 STARTING_BENCHMARK = "Starting benchmark {}."
 RUNNING_CASE = "Running benchmark case {} containing {} qubits."
 MEASURING_CASES = "Measuring jobs handling {} cases."
+QISKIT_JOBS = "Please look out for the following Qiskit jobs during this runtime: {}"
 
 
 logging.basicConfig(
@@ -115,7 +118,9 @@ def run_benchmark() -> Path:
     total_jobs = sum(len(jobs) for jobs in raw_jobs.values())
     logger.info(MEASURING_CASES.format(total_jobs))
 
-    for id, jobs in raw_jobs.items():
+    logger.debug(QISKIT_JOBS.format(set(raw_jobs.keys())))
+
+    for id, jobs in tqdm(raw_jobs.items()):
         measure(id, jobs, total_qubits=backend.num_qubits)
 
     output = save_metadata(name, scheduler, backend)

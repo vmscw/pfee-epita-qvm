@@ -2396,6 +2396,7 @@ benchmark = [
     { name = "pydantic-settings" },
     { name = "pyqir" },
     { name = "qiskit-scaleway" },
+    { name = "tqdm" },
 ]
 plot = [
     { name = "matplotlib" },
@@ -2421,6 +2422,7 @@ requires-dist = [
     { name = "qiskit-aer", specifier = ">=0.17,<0.18" },
     { name = "qiskit-scaleway", marker = "extra == 'benchmark'", specifier = ">=0.3.13" },
     { name = "rustworkx", specifier = ">=0.15" },
+    { name = "tqdm", marker = "extra == 'benchmark'", specifier = ">=4.70.1" },
 ]
 provides-extras = ["plot", "benchmark"]
 

@@ -5,6 +5,6 @@ from benchmark.utils.qasm import qasm2_to_qiskit
 __all__ = [
     "ColoredFormatter",
     "build_color_handler",
-    "git_commit",
+    "git_commit_hash",
     "qasm2_to_qiskit",
 ]

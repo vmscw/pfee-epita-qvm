@@ -35,4 +35,4 @@ def git_commit_hash() -> str | None:
     return process.stdout.strip()
 
 
-__all__ = ["git_commit"]
+__all__ = ["git_commit_hash"]
