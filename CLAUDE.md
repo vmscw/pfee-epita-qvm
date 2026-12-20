@@ -51,7 +51,7 @@ Two packages under `src/` (wheel built by hatchling from `src/ultraq_backend`, `
 
 The only layout JSON files shipped are in `model/chips/default_layout/`. `calibration_data/<qpu>/<timestamp>/` at the repository root: snapshot cache, gitignored (not versioned).
 
-Other top-level directories (outside the ultraq core, may import it): `examples/` (demos above), `benchmark/` (benchmark harness, `uv run benchmark`), `scripts/` (`duration`, `fidelity`, `throughput`: analysis of a benchmark output folder), `misc/` (git submodules `HyperQ`, `QASMBench`), `docs/` (papers, schemas, state of the art), `projects/` (old experiments), `artefacts/` (benchmark outputs, gitignored).
+Other top-level directories (outside the ultraq core, may import it): `examples/` (demos above), `benchmark/` (benchmark harness, `uv run benchmark`), `scripts/` (`duration`, `fidelity`, `throughput`: analysis of a benchmark output folder), `misc/` (git submodules `HyperQ`, `QASMBench`), `docs/` (papers, schemas, state of the art), `projects/` (old experiments), `artefacts/` (benchmark outputs, gitignored), `data/results/` (selected benchmark output folders copied from `artefacts/`, versioned; data only, no code).
 
 ## Rules
 

@@ -1,0 +1,1 @@
+{"benchmark_name": "sequential-iqm_garnet_20q-20261221-001034", "backend": "iqm-garnet-20q", "commit": "5a5def5a8589b2a089897a2f3d0f64b06398a8dc", "num_qubits": 20, "num_shots": 4096, "scheduler": "sequential", "seed": 42}
