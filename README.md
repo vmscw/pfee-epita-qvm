@@ -20,6 +20,15 @@ uv run python -m ultraq_backend.model.chips garnet    # fetch + cache a Garnet s
 
 Fetching needs the IQM Resonance server in `IQM_URL` and a token in `IQM_CALIBRATION_TOKEN` (environment or `.env`); running on the real QPU needs `IQM_TOKEN`. Snapshots go to `calibration_data/garnet/<UTC timestamp>/` (gitignored).
 
+You can also use some extras in order to use some optional sections of the project:
+
+```bash
+uv sync --extra plot  # for ChipLayout.plot
+uv sync --extra benchmark  # to run benchmark from the benchmark/ module
+uv sync --extra notebooks  # to read notebooks in notebooks/
+uv run --extra notebooks jupyter lab notebooks/
+```
+
 ## Minimal example
 
 The whole chip as one VM (no layout needed). Runs offline once a snapshot is cached:
@@ -73,6 +82,8 @@ A layout describes the chip as if everything were on. Loaded on a snapshot where
 ├── examples/                      # demos (real Garnet, calibration fetch)
 ├── benchmark/                     # benchmark harness (`uv run benchmark`)
 ├── scripts/                       # analysis of benchmark outputs (duration, fidelity, throughput)
+├── notebooks/                     # Jupyter analyses of benchmark results (`notebooks` extra)
+├── data/results/                  # selected benchmark outputs, read by the notebooks
 ├── misc/                          # git submodules: HyperQ, QASMBench
 └── calibration_data/              # snapshot cache (gitignored)
 ```

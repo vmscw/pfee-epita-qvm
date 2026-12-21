@@ -34,6 +34,13 @@ benchmark = [
     "qiskit-scaleway>=0.3.13",
     "tqdm>=4.70.1",
 ]
+notebooks = [
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "polars>=2.1.0",
+    "seaborn>=0.13.2",
+]
 
 [dependency-groups]
 dev = [

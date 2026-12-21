@@ -16,6 +16,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Jupyter Notebook
+.ipynb_checkpoints/
+
 # Artefacts
 artefacts/
 
