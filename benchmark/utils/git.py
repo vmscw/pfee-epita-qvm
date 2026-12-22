@@ -25,7 +25,12 @@ def git_commit_hash() -> str | None:
 
     try:
         process = subprocess.run(
-            cmd, cwd=project_root, capture_output=True, text=True, check=True,)
+            cmd,
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
     except subprocess.CalledProcessError as e:
         warnings.warn(
             f"Reading Git commit hash failed with exit code {e.returncode}: {e.stderr}"

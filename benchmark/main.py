@@ -24,6 +24,7 @@ STARTING_BENCHMARK = "Starting benchmark {}."
 RUNNING_CASE = "Running benchmark case {} containing {} qubits."
 MEASURING_CASES = "Measuring jobs handling {} cases."
 QISKIT_JOBS = "Please look out for the following Qiskit jobs during this runtime: {}"
+BENCHMARK_INTERRUPTED = "Benchmark has been interrupted"
 
 
 logging.basicConfig(
@@ -110,21 +111,25 @@ def run_benchmark() -> Path:
     backend = get_backend(CONFIG.backend)
     scheduler = get_scheduler(CONFIG.scheduler, backend=backend)
 
-    logger.debug(STARTING_BENCHMARK.format(name))
+    try:
+        logger.debug(STARTING_BENCHMARK.format(name))
 
-    benchmark = tuple(start_benchmark(scheduler, cases))
-    raw_jobs = gather(benchmark)
+        benchmark = tuple(start_benchmark(scheduler, cases))
+        raw_jobs = gather(benchmark)
 
-    total_jobs = sum(len(jobs) for jobs in raw_jobs.values())
-    logger.info(MEASURING_CASES.format(total_jobs))
+        total_jobs = sum(len(jobs) for jobs in raw_jobs.values())
+        logger.info(MEASURING_CASES.format(total_jobs))
 
-    logger.debug(QISKIT_JOBS.format(set(raw_jobs.keys())))
+        logger.debug(QISKIT_JOBS.format(set(raw_jobs.keys())))
 
-    for id, jobs in tqdm(raw_jobs.items()):
-        measure(id, jobs, total_qubits=backend.num_qubits)
-
-    output = save_metadata(name, scheduler, backend)
-    save_measurements(name)
+        for id, jobs in tqdm(raw_jobs.items()):
+            measure(id, jobs, total_qubits=backend.num_qubits)
+    except KeyboardInterrupt:
+        logger.warning(BENCHMARK_INTERRUPTED)
+    finally:
+        output = save_metadata(name, scheduler, backend)
+        save_measurements(name)
+        backend.shutdown()
 
     return output.parent
 

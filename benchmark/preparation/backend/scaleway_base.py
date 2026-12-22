@@ -24,6 +24,7 @@ class ScalewayProvided(ABC):
             secret_key=auth_config.SCW_SECRET_KEY,
         )
         self._engine: BaseBackend = self._provider.get_backend(backend)
+        self._session_id: str = self._engine.start_session(max_duration="2h")
 
         self.name = name
         self.num_qubits = self._engine.num_qubits
@@ -35,6 +36,9 @@ class ScalewayProvided(ABC):
             return None
 
         return self._engine.run(qiskit_circuit, shots=self._num_shots)
+
+    def shutdown(self):
+        self._engine.stop_session(self._session_id)
 
 
 __all__ = ["ScalewayProvided"]

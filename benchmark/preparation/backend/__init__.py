@@ -24,6 +24,9 @@ class Backend(Protocol):
                           otherwise.
         """
 
+    def shutdown(self) -> None:
+        """Gracefully shutdown the remote sessioni if there is one."""
+
 
 from benchmark.preparation.backend.iqm_emerald_54q import IQMEmerald54q
 from benchmark.preparation.backend.iqm_garnet_20q import IQMGarnet20q

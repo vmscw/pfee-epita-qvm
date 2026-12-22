@@ -72,5 +72,8 @@ class QiskitAer:
 
         return self._engine.run(transpiled_circuit, shots=self._num_shots)
 
+    def shutdown(self) -> None:
+        pass
+
 
 __all__ = ["QiskitAer"]
